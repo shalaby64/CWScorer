@@ -101,8 +101,7 @@ if os.path.isfile(cwFile):
         for col, (_, r) in zip(cols, t.iterrows()):
             with col:
                 score=list(levels.keys())[round(r.iloc[2])]
-                histAvg=2.5 #df[df['puzzle']==r[0]]['rating'].mean()
-                #fig=subMakeGauge(r[2], r[1],f'{r[0]}... {score}', histAvg, True)
+                histAvg=df[df['puzzle']==r.iloc[0]]['rating'].mean()
                 fig=subMakeGauge(r.iloc[2], r.iloc[1],f'{r.iloc[0]}... {score}', histAvg, True)
                 fig.update_layout(height=300, margin=dict(t=30, b=10, l=25, r=25))
                 st.plotly_chart(fig, width='content',key=r.iloc[0])
