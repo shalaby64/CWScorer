@@ -103,9 +103,9 @@ if os.path.isfile(cwFile):
                 score=list(levels.keys())[round(r.iloc[2])]
                 histAvg=2.5 #df[df['puzzle']==r[0]]['rating'].mean()
                 #fig=subMakeGauge(r[2], r[1],f'{r[0]}... {score}', histAvg, True)
-                fig=subMakeGauge(1, 5,f'... {score}', histAvg, True)
+                fig=subMakeGauge(r.iloc[2], r.iloc[1],f'{r.iloc[0]}... {score}', histAvg, True)
                 fig.update_layout(height=300, margin=dict(t=30, b=10, l=25, r=25))
-                st.plotly_chart(fig, width='content',key=r['puzzle'])
+                st.plotly_chart(fig, width='content',key=r.iloc[0])
     with c2:
         with st.popover(f'Show {len(levels)} frustration levels.'):
             t=pd.DataFrame.from_dict(levels, orient='index')
