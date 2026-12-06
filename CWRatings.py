@@ -92,7 +92,7 @@ if os.path.isfile(cwFile):
     df['date'] = pd.to_datetime(df['date'],errors='coerce')
     #get the last 2 days
     dts=df['date'].drop_duplicates().sort_values().to_list()[-2:]
-    st.write("📊Frustration Factor for {dts[1].dt.strftime(dtFmt)}")
+    st.write(f"📊Frustration Level for {dts[1].dt.strftime(dtFmt)}")
     t=df[df['date'].isin(dts)].pivot_table(index='puzzle',columns='date',values='rating',aggfunc='mean').reset_index()
     c1,c2 = st.columns([.8,.2],gap='small',vertical_alignment='top')
     with c1:
