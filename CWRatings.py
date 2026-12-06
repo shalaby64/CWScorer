@@ -4,6 +4,14 @@ import plotly.graph_objects as go
 import streamlit as st
 import os
 
+st.html("""
+<style>
+[data-testid="stTable"] table {
+    font-size: 12px;
+}
+</style>
+""")
+
 #Globals
 levels={
     'Smooth Sailing':'Everything is fine. I’m practically meditating',
@@ -14,7 +22,7 @@ levels={
 }
 day_order = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 curators={'NYT':'NY Times','USA':'USA Today'}
-dtFmt='%a, %b %-d %Y'
+dtFmt='%A %b %-d %Y'
 # Page configuration
 def subMakeGauge(cur,prev, title, base, showGauge):
     targ = [0,1, 2, 3, 4, 5]
@@ -94,37 +102,23 @@ if os.path.isfile(cwFile):
     df['puzzle']=df['puzzle'].replace(curators,regex=True)
     #get the last 2 days
     dts=df['date'].drop_duplicates().sort_values().to_list()[-2:]
-    st.subheader(f"📊Frustration Level for {dts[1].strftime(dtFmt)}")
+    st.write(f"###### Crossword Frustration Level for {dts[1].strftime(dtFmt)}")
     t=df[df['date'].isin(dts)].pivot_table(index='puzzle',columns='date',values='rating',aggfunc='mean').reset_index()
+
     c1,c2 = st.columns([.8,.2],gap='small',vertical_alignment='top')
-    with c1:
-        cols = st.columns(len(t))
-        for col, (_, r) in zip(cols, t.iterrows()):
-            with col:
-                score=list(levels.keys())[round(r.iloc[2])]
-                histAvg=df[df['puzzle']==r.iloc[0]]['rating'].mean()
-                fig=subMakeGauge(r.iloc[2], r.iloc[1],f'{r.iloc[0]}... {score}', histAvg, True)
-                fig.update_layout(height=300, margin=dict(t=30, b=10, l=25, r=25))
-                st.plotly_chart(fig, width='content',key=r.iloc[0])
-    with c2:
-        with st.popover(f'Show {len(levels)} frustration levels.'):
-            t=pd.DataFrame.from_dict(levels, orient='index')
-            t=t.reset_index().reset_index()
-            t.columns=['Level','Feeling','Action']
-            t['Level']=t['Level']+1
-            styled_df = t.style.set_table_styles([
-                {"selector": "tbody tr:nth-child(even)", "props": [("background-color", "lightgray")]},
-                {"selector": "tbody tr:nth-child(odd)", "props": [("background-color", "white")]},
-                {'selector': 'thead th',
-                 'props': [('background-color', 'navy'),('color', 'white'),('font-weight', 'bold')]}
-            ])
-            st.table(styled_df)
-            #.set_properties(subset=['Level'], **{'text-align': 'center'})
+    cols = st.columns(len(t),gap='large')
+    for col, (_, r) in zip(cols, t.iterrows()):
+        with col:
+            score=list(levels.keys())[round(r.iloc[2])]
+            st.text(score, help=levels[score],text_alignment="center", width="stretch")
+            histAvg=df[df['puzzle']==r.iloc[0]]['rating'].mean()
+            fig=subMakeGauge(r.iloc[2], r.iloc[1],r.iloc[0], histAvg, True)
+            fig.update_layout(height=300, margin=dict(t=30, b=10, l=25, r=25))
+            st.plotly_chart(fig, width='content',key=r.iloc[0])
 
-
-    st.sidebar.write(f"**Latest Summary to {df['date'].dt.date.max().strftime(dtFmt)}**")
     t = df.pivot_table(index='puzzle', columns='rating', values='clue_ref', aggfunc='count')
-    t = t.T.reset_index()
+    foo=f"{int(t.sum().sum()):,}"
+    t = t.fillna(0).T.reset_index()
     t.columns = ['Obscurity', 'NY Times', 'USA Today']
     styled_df = t.style.format({
         "Obscurity": "{:,.0f}",
@@ -133,8 +127,20 @@ if os.path.isfile(cwFile):
     }).background_gradient(subset=["NY Times", 'USA Today'], cmap="Pastel1_r")\
         .set_properties(subset=['Obscurity'], **{'text-align': 'center'})
 
-    st.sidebar.write(f'*Clues Collected*')
+    st.sidebar.write(f'*{foo} Clues Observed*' )
     st.sidebar.table( styled_df, hide_index=True )
+
+    with st.sidebar.popover(f'**Show Obscurity levels**',width='stretch'):
+        t = pd.DataFrame.from_dict(levels, orient='index')
+        t = t.reset_index().reset_index()
+        t.columns = ['Level', 'Feeling', 'Action']
+        t['Level'] = t['Level'] + 1
+        styled_df = t.style.background_gradient(cmap="RdYlGn_r").set_table_styles([
+             {'selector': 'thead th',
+             'props': [('background-color', 'lightblue'), ('color', 'black'), ('font-weight', 'bold'),
+                       ('font-size', '14px')]}
+        ]).set_properties(subset=['Level'], **{'number-align': 'center'})
+        st.table(styled_df, width='content')
 
     st.sidebar.write("Filter By:")
     puzzle = st.sidebar.multiselect("Select Curator", df['puzzle'].unique(), default=df['puzzle'].unique() )
@@ -152,6 +158,8 @@ if os.path.isfile(cwFile):
         l.append(l[0])
     l = [pd.to_datetime(e, errors='coerce') for e in l]
     filt=df[(df['puzzle'].isin(puzzle)) & ((df['date'] >= l[0]) & (df['date'] <= l[1]))]
+
+
     c1,c2=st.columns(2,gap='large')
     with c1:
         t=df.groupby(['day','puzzle']).agg({'rating':'mean'}).reset_index()
@@ -245,15 +253,15 @@ if os.path.isfile(cwFile):
                 st.plotly_chart(fig,width='content',height='content')
             st.divider()
     with st.expander('Explore Clue Frequencies (Filter Enabled)'):
-        x = st.slider("Choose # of Top Words", 0, len(t), 25, disabled=False)
         t = filt.pivot_table(index='answer', columns='puzzle', values='rating', aggfunc=['count', 'mean'],
                              margins=True).reset_index()
         t.columns = [' '.join(c).strip() for c in t.columns]
         t.sort_values('count All', ascending=False, inplace=True)
         t.drop(columns=[c for c in t.columns[1:] if c.find('All') == -1], inplace=True)
+        x = st.slider("Choose # of Top Words", 0, len(t), 25, disabled=False)
         styled_df = t[1:].head(x).style.format({
             'mean All': '{:,.1f}',
-            'count All': '{:,d}'}).background_gradient(subset=["count All"], cmap="YlOrRd")
+            'count All': '{:,d}'}).background_gradient(subset=["count All"], cmap="RdYlGn_r")
         st.write(
             f"Showing {x} most used answers for puzzled between {' and '.join([d.strftime(dtFmt) for d in date_range])} from {' and '.join(puzzle)}.")
         st.dataframe(styled_df, column_config={
