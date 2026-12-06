@@ -106,7 +106,7 @@ if os.path.isfile(cwFile):
                 #fig=subMakeGauge(r[2], r[1],f'{r[0]}... {score}', histAvg, True)
                 fig=subMakeGauge(1, 5,f'... {score}', histAvg, True)
                 fig.update_layout(height=300, margin=dict(t=30, b=10, l=25, r=25))
-                st.plotly_chart(fig, width='content',key=r[0])
+                st.plotly_chart(fig, width='content',key=r['puzzle'])
     with c2:
         with st.popover(f'Show {len(levels)} frustration levels.'):
             t=pd.DataFrame.from_dict(levels, orient='index')
