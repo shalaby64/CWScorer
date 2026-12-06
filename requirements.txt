@@ -1,1 +1,1 @@
-plolty
+plolty>=4.0.0
