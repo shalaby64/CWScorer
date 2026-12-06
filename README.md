@@ -1,0 +1,2 @@
+# CWScorer
+Crossword Analytics
