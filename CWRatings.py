@@ -85,15 +85,14 @@ def subMakeGauge(cur,prev, title, base, showGauge):
     return fig
 
 st.set_page_config(page_title="Crossword Scorer", layout="wide")
-st.header("📊Today's Frustration Factor")
 
 cwFile ='CW_LOG.csv' #st.file_uploader("Upload a CSV file", type=["csv"])
 if os.path.isfile(cwFile):
     df = pd.read_csv(cwFile,encoding='utf-8',sep='|')
     df['date'] = pd.to_datetime(df['date'],errors='coerce')
-    t=df.groupby(['puzzle','date']).agg({'rating':'mean'}).sort_values(by='date')
     #get the last 2 days
     dts=df['date'].drop_duplicates().sort_values().to_list()[-2:]
+    st.write("📊Frustration Factor for {dts[1].dt.strftime(dtFmt)}")
     t=df[df['date'].isin(dts)].pivot_table(index='puzzle',columns='date',values='rating',aggfunc='mean').reset_index()
     c1,c2 = st.columns([.8,.2],gap='small',vertical_alignment='top')
     with c1:
@@ -137,7 +136,7 @@ if os.path.isfile(cwFile):
 
     st.sidebar.write("Filter By:")
     puzzle = st.sidebar.multiselect("Select Curator", df['puzzle'].unique(), default=df['puzzle'].unique() )
-    if puzzle==[]:
+    if not puzzle:
         puzzle=df['puzzle'].unique()
     date_range = st.sidebar.date_input(
             "Select Date Range",
