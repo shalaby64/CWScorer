@@ -13,6 +13,7 @@ levels={
     'Full Meltdown':'Everything is on fire, and I am moving to the woods to live off the grid'
 }
 day_order = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+curators={'NYT':'NY Times','USA':'USA Today'}
 dtFmt='%a, %b %-d %Y'
 # Page configuration
 def subMakeGauge(cur,prev, title, base, showGauge):
@@ -90,9 +91,10 @@ cwFile ='CW_LOG.csv' #st.file_uploader("Upload a CSV file", type=["csv"])
 if os.path.isfile(cwFile):
     df = pd.read_csv(cwFile,encoding='utf-8',sep='|')
     df['date'] = pd.to_datetime(df['date'],errors='coerce')
+    df['puzzle']=df['puzzle'].replace(curators,regex=True)
     #get the last 2 days
     dts=df['date'].drop_duplicates().sort_values().to_list()[-2:]
-    st.write(f"📊Frustration Level for {dts[1].strftime(dtFmt)}")
+    st.subheader(f"📊Frustration Level for {dts[1].strftime(dtFmt)}")
     t=df[df['date'].isin(dts)].pivot_table(index='puzzle',columns='date',values='rating',aggfunc='mean').reset_index()
     c1,c2 = st.columns([.8,.2],gap='small',vertical_alignment='top')
     with c1:
@@ -123,12 +125,12 @@ if os.path.isfile(cwFile):
     st.sidebar.write(f"**Latest Summary to {df['date'].dt.date.max().strftime(dtFmt)}**")
     t = df.pivot_table(index='puzzle', columns='rating', values='clue_ref', aggfunc='count')
     t = t.T.reset_index()
-    t.columns = ['Obscurity', 'NYT', 'USA Today']
+    t.columns = ['Obscurity', 'NY Times', 'USA Today']
     styled_df = t.style.format({
         "Obscurity": "{:,.0f}",
-        "NYT": "{:,.0f}",  # Percentage with + or - sign and 1 decimal
+        "NY Times": "{:,.0f}",  # Percentage with + or - sign and 1 decimal
         'USA Today': "{:,.0f}",  # Integer with thousands comma
-    }).background_gradient(subset=["NYT", 'USA Today'], cmap="Pastel1_r")\
+    }).background_gradient(subset=["NY Times", 'USA Today'], cmap="Pastel1_r")\
         .set_properties(subset=['Obscurity'], **{'text-align': 'center'})
 
     st.sidebar.write(f'*Clues Collected*')
@@ -136,7 +138,7 @@ if os.path.isfile(cwFile):
 
     st.sidebar.write("Filter By:")
     puzzle = st.sidebar.multiselect("Select Curator", df['puzzle'].unique(), default=df['puzzle'].unique() )
-    if not puzzle:
+    if puzzle==[]:
         puzzle=df['puzzle'].unique()
     date_range = st.sidebar.date_input(
             "Select Date Range",
@@ -160,7 +162,7 @@ if os.path.isfile(cwFile):
             x="day",
             y=["rating"],
             color='puzzle',
-            color_discrete_map={"NYT": "#1f77b4", "USA Today": "#ff7f0e"}
+            color_discrete_map={"NY Times": "#1f77b4", "USA Today": "#ff7f0e"}
         )
         fig.update_layout(
             title="Weekly Obscurity Trend",
@@ -184,7 +186,7 @@ if os.path.isfile(cwFile):
             color="puzzle",
             text_auto=False,
             barmode='overlay',
-            color_discrete_map={"NYT": "#1f77b4", "USA Today": "#ff7f0e"}
+            color_discrete_map={"NY Times": "#1f77b4", "USA Today": "#ff7f0e"}
         )
         fig.update_layout(
             title="Frequency of Clues Types",
