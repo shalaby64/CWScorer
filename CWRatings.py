@@ -100,8 +100,7 @@ if os.path.isfile(cwFile):
         cols = st.columns(len(t))
         for col, (_, r) in zip(cols, t.iterrows()):
             with col:
-                st.write(r)
-                score=list(levels.keys())[2]#[round(r[2])]
+                score=list(levels.keys())[round(r.iloc[2])]
                 histAvg=2.5 #df[df['puzzle']==r[0]]['rating'].mean()
                 #fig=subMakeGauge(r[2], r[1],f'{r[0]}... {score}', histAvg, True)
                 fig=subMakeGauge(1, 5,f'... {score}', histAvg, True)
