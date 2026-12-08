@@ -51,8 +51,8 @@ def subMakeGauge(cur,prev, title, base, showGauge):
         }
         if prev>cur:
             scaleDirection="decreasing"
-        elif prev==cur:
-            scaleDirection="invariant"
+        #elif prev==cur:
+            #scaleDirection="invariant"
         else:
             scaleDirection="increasing"
 
@@ -62,7 +62,7 @@ def subMakeGauge(cur,prev, title, base, showGauge):
             title = {'text': f'{title}', "font":{"size": 16}},
             delta={ "reference": prev,
                    "position": "bottom",
-                  scaleDirection:  deltaKey[scaleDirection]
+                   scaleDirection:  deltaKey[scaleDirection]
               },
             number={"font": {"size": 32}, "valueformat": valDict['Emperical']},
             gauge={'axis': {'range': [0, 5],
@@ -210,47 +210,56 @@ if os.path.isfile(cwFile):
         fig.update_xaxes(categoryorder="total descending")
         st.plotly_chart(fig, width='content', height='content')
 
-    with st.expander("View Frequency of Clues Types  (Filter Enabled)"):
+    foo=f"{filt.iloc[0]['date'].strftime(dtFmt)} Puzzle Rage" if filt['date'].nunique()==1 else 'View Frequency of Clues Types  (Filter Enabled'
+    with st.expander(foo):
         for p in filt['puzzle'].unique():
-            col1,col2 = st.columns(2,gap='large')
-            with col1:
-                st.write('Weekly Trend By Clue Type')
-                t = filt[filt['puzzle'] == p].groupby(['day','clue_type']).agg({'rating':'mean'}).reset_index()
-                t["day"] = pd.Categorical(t["day"], categories=day_order, ordered=True)
-                t = t.sort_values("day")
-                fig=px.line(
-                    t,
-                    x="day",
-                    y="rating",
-                    color='clue_type',
-                    )
-                fig.update_layout(
-                        #title="Weekly Frequency of Ratings",
-                        xaxis_title="Day of Week",
-                        yaxis_title="Obscurity",
-                        showlegend=True,
-                        #margin=dict(l=20, r=20, t=40, b=20),
-                        #height=400,
+            if filt['date'].nunique() > 1:
+                col1,col2 = st.columns(2,gap='large')
+                with col1:
+                        st.write('Weekly Trend By Clue Type')
+                        t = filt[filt['puzzle'] == p].groupby(['day','clue_type']).agg({'rating':'mean'}).reset_index()
+                        t["day"] = pd.Categorical(t["day"], categories=day_order, ordered=True)
+                        t = t.sort_values("day")
+                        fig=px.line(
+                            t,
+                            x="day",
+                            y="rating",
+                            color='clue_type',
+                            )
+                        fig.update_layout(
+                                #title="Weekly Frequency of Ratings",
+                                xaxis_title="Day of Week",
+                                yaxis_title="Obscurity",
+                                showlegend=True,
+                                #margin=dict(l=20, r=20, t=40, b=20),
+                                #height=400,
+                                legend=dict(orientation="h", yanchor="bottom", y=-1, xanchor="center", x=.5),
+                                legend_title_text="Clue Types"
+                        )
+                        st.plotly_chart(fig, width='content', height='content')
+                with col2:
+                    st.write(f"{p} Obscurity")
+                    t=filt[filt['puzzle']==p].groupby(['constructor']).agg(vals=('rating','mean')).reset_index()
+                    fig = go.Figure(data=[go.Pie(
+                        labels=t['constructor'],
+                        values=t['vals'],
+                        textinfo='value+percent',
+                        textfont_size=16,
+                        title=""
+                    )])
+                    fig.update_traces(texttemplate='%{value:.0} (%{percent:.1%})')
+                    fig.update_layout(
                         legend=dict(orientation="h", yanchor="bottom", y=-1, xanchor="center", x=.5),
-                        legend_title_text="Clue Types"
-                )
-                st.plotly_chart(fig, width='content', height='content')
-            with col2:
-                st.write(f"{p} Obscurity")
-                t=filt[filt['puzzle']==p].groupby(['constructor']).agg(vals=('rating','mean')).reset_index()
-                fig = go.Figure(data=[go.Pie(
-                    labels=t['constructor'],
-                    values=t['vals'],
-                    textinfo='value+percent',
-                    textfont_size=16,
-                    title=""
-                )])
-                fig.update_traces(texttemplate='%{value:.0} (%{percent:.1%})')
-                fig.update_layout(
-                    legend=dict(orientation="h", yanchor="bottom", y=-1, xanchor="center", x=.5),
 
-                )
-                st.plotly_chart(fig,width='content',height='content')
+                    )
+                    st.plotly_chart(fig,width='content',height='content')
+            else:
+                t = filt[filt['puzzle'] == p].groupby(['puzzle', 'day']).agg({'rating': 'mean'}).reset_index()
+                score = list(levels.keys())[round(t.loc[0, 'rating'])]
+                st.text(score, help= levels[score], text_alignment="center", width="stretch")
+                histAvg = df[df['puzzle'] == t.loc[0, 'puzzle']]['rating'].mean()
+                fig = subMakeGauge(t.loc[0, 'rating'], t.loc[0,'rating'], "", histAvg, True)
+                st.plotly_chart(fig, width='content',key= t.loc[0,['day','puzzle']])
             st.divider()
     with st.expander('Explore Clue Frequencies (Filter Enabled)'):
         t = filt.pivot_table(index='answer', columns='puzzle', values='rating', aggfunc=['count', 'mean'],
