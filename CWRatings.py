@@ -115,6 +115,11 @@ if os.path.isfile(cwFile):
             fig=subMakeGauge(r.iloc[2], r.iloc[1],r.iloc[0], histAvg, True)
             fig.update_layout(height=300, margin=dict(t=30, b=10, l=25, r=25))
             st.plotly_chart(fig, width='content',key=r.iloc[0])
+            if r.iloc[0].startswith('NY'):
+                foo="https://www.nytimes.com/subscription/games?campaignId=4QHQ6"
+            else:
+                foo="https://play.usatoday.com/crossword"
+            st.link_button(f"Go to {r.iloc[0]} Puzzle", foo,width ='stretch')
 
     t = df.pivot_table(index='puzzle', columns='rating', values='clue_ref', aggfunc='count')
     foo=f"{int(t.sum().sum()):,}"
