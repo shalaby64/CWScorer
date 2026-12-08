@@ -116,7 +116,7 @@ if os.path.isfile(cwFile):
             fig.update_layout(height=300, margin=dict(t=30, b=10, l=25, r=25))
             st.plotly_chart(fig, width='content',key=r.iloc[0])
             if r.iloc[0].startswith('NY'):
-                foo="https://www.nytimes.com/subscription/games?campaignId=4QHQ6"
+                foo=f"https://www.nytimes.com/crosswords/game/daily/{dts[-1].strftime('%Y/%m/%d')}"
             else:
                 foo="https://play.usatoday.com/crossword"
             st.link_button(f"Go to {r.iloc[0]} Puzzle", foo,width ='stretch')
@@ -259,12 +259,15 @@ if os.path.isfile(cwFile):
                     )
                     st.plotly_chart(fig,width='content',height='content')
             else:
-                t = filt[filt['puzzle'] == p].groupby(['puzzle', 'day']).agg({'rating': 'mean'}).reset_index()
+                t = filt[filt['puzzle'] == p].groupby(['puzzle', 'day','date']).agg({'rating': 'mean'}).reset_index()
                 score = list(levels.keys())[round(t.loc[0, 'rating'])]
                 st.text(score, help= levels[score], text_alignment="center", width="stretch")
                 histAvg = df[df['puzzle'] == t.loc[0, 'puzzle']]['rating'].mean()
                 fig = subMakeGauge(t.loc[0, 'rating'], t.loc[0,'rating'], "", histAvg, True)
                 st.plotly_chart(fig, width='content',key= t.loc[0,['day','puzzle']])
+                if t.loc[0,'puzzle'].startswith('NY'):
+                    foo = f"https://www.nytimes.com/crosswords/game/daily/{t['date'].dt.strftime('%Y/%m/%d')}"
+                    st.link_button(f"Go to {t.loc[0,'puzzle']} Puzzle", foo, width='stretch')
             st.divider()
     with st.expander('Explore Clue Frequencies (Filter Enabled)'):
         t = filt.pivot_table(index='answer', columns='puzzle', values='rating', aggfunc=['count', 'mean'],
