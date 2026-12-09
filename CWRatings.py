@@ -215,7 +215,7 @@ if os.path.isfile(cwFile):
         fig.update_xaxes(categoryorder="total descending")
         st.plotly_chart(fig, width='content', height='content')
 
-    foo=f"{filt.iloc[0]['date'].strftime(dtFmt)} Puzzle Rage" if filt['date'].nunique()==1 else 'View Frequency of Clues Types  (Filter Enabled'
+    foo=f"{filt.iloc[0]['date'].strftime(dtFmt)} Puzzle Rage" if filt['date'].nunique()==1 else 'View Frequency of Clues Types  (Filter Enabled)'
     with st.expander(foo):
         for p in filt['puzzle'].unique():
             if filt['date'].nunique() > 1:
