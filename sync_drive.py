@@ -20,9 +20,10 @@ def main():
 
     # Search for the specific file inside the Drive folder
     query = f"'{FOLDER_ID}' in parents and name = '{TARGET_FILENAME}' and trashed = false"
+    print(query)
     results = service.files().list(q=query, fields="files(id, name, mimeType)").execute()
     files = results.get("files", [])
-    print('Here I Am')
+
     if not files:
         print(f"File '{TARGET_FILENAME}' not found in folder.")
         return
