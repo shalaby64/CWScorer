@@ -3,6 +3,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 import os
+from wordcloud import WordCloud
 
 st.html("""
 <style>
@@ -94,6 +95,8 @@ def subMakeGauge(cur,prev, title, base, showGauge):
     return fig
 
 st.set_page_config(page_title="Crossword Scorer", layout="wide")
+
+
 
 cwFile ='CW_LOG.csv' #st.file_uploader("Upload a CSV file", type=["csv"])
 if os.path.isfile(cwFile):
@@ -215,7 +218,7 @@ if os.path.isfile(cwFile):
         fig.update_xaxes(categoryorder="total descending")
         st.plotly_chart(fig, width='content', height='content')
 
-    foo=f"{filt.iloc[0]['date'].strftime(dtFmt)} Puzzle Rage" if filt['date'].nunique()==1 else 'View Frequency of Clues Types  (Filter Enabled)'
+    foo=f"{filt.iloc[0]['date'].strftime(dtFmt)} Puzzle Rage" if filt['date'].nunique()==1 else 'Frequency of Clues (Filter Enabled)'
     with st.expander(foo):
         for p in filt['puzzle'].unique():
             if filt['date'].nunique() > 1:
@@ -268,23 +271,34 @@ if os.path.isfile(cwFile):
                 if t.loc[0,'puzzle'].startswith('NY'):
                     foo = f"https://www.nytimes.com/crosswords/game/daily/{t['date'].dt.strftime('%Y/%m/%d')}"
                     st.link_button(f"Go to {t.loc[0,'puzzle']} Puzzle", foo, width='stretch')
-            st.divider()
-    with st.expander('Explore Clue Frequencies (Filter Enabled)'):
-        t = filt.pivot_table(index='answer', columns='puzzle', values='rating', aggfunc=['count', 'mean'],
-                             margins=True).reset_index()
-        t.columns = [' '.join(c).strip() for c in t.columns]
-        t.sort_values('count All', ascending=False, inplace=True)
-        t.drop(columns=[c for c in t.columns[1:] if c.find('All') == -1], inplace=True)
-        x = st.slider("Choose # of Top Words", 0, len(t), 25, disabled=False)
-        styled_df = t[1:].head(x).style.format({
-            'mean All': '{:,.1f}',
-            'count All': '{:,d}'}).background_gradient(subset=["count All"], cmap="RdYlGn_r")
-        st.write(
-            f"Showing {x} most used answers for puzzled between {' and '.join([d.strftime(dtFmt) for d in date_range])} from {' and '.join(puzzle)}.")
+        st.divider()
+
+    t = filt.pivot_table(index='answer', columns='puzzle', values='rating', aggfunc=['count', 'mean'],
+                         margins=True).reset_index()
+    x = st.slider("# of Rows to View", 1, min(750,len(t)), 25, disabled=False)
+    st.info(f"###### *Showing {x} most used answers for puzzles between "
+            f"{' and '.join([d.strftime(dtFmt) for d in date_range], )} from {' and '.join(puzzle)}.*"
+            )
+    t.columns = [' '.join(c).strip() for c in t.columns]
+    t['% All']=t['count All']/t['count All'][-1:].values[0]
+    t=t.sort_values('count All', ascending=False)[1:].head(x)
+    wc = WordCloud(width=800, height=400,  relative_scaling=.5,
+        min_font_size = 10, max_font_size = 100,colormap="RdYlGn_r",
+    ).fit_words(dict(zip(t['answer'],t['count All'])))
+    st.image(wc.to_array(), use_container_width=True)
+    t.drop(columns=[c for c in t.columns[1:] if c.find('All') == -1], inplace=True)
+    styled_df = t.head(x).style.format({
+        '% All' : '{:,.2%}',
+        'mean All': '{:,.0f}',
+        'count All': '{:,d}'}).background_gradient(subset=["count All"], cmap="RdYlGn")
+
+    with st.expander('Not So Subtle Hints'):
         st.dataframe(styled_df, column_config={
-            "count All": st.column_config.NumberColumn("Counts"),
-            "mean All": st.column_config.NumberColumn("Obscurity")
-        }, use_container_width=True, hide_index=True, height=750)
+        "answer":st.column_config.TextColumn("Clue Answer"),
+        "% All":st.column_config.NumberColumn("Frequency %"),
+        "count All": st.column_config.NumberColumn("Counts"),
+        "mean All": st.column_config.NumberColumn("Obscurity")
+        }   , use_container_width=True, hide_index=True, height=750)
 
 else:
     st.info(f"👆 {cwFile}  Does Not Exist")
