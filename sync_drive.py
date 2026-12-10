@@ -6,9 +6,9 @@ from googleapiclient.discovery import build
 from googleapiclient.http import MediaIoBaseDownload
 
 # Configuration from environment variables
-SERVICE_ACCOUNT_INFO = json.loads(os.environ["GDRIVE_SERVICE_ACCOUNT"])
+SERVICE_ACCOUNT_INFO = json.loads(os.environ["GDRIVE_SA_JSON"])
 FOLDER_ID = os.environ["GDRIVE_FOLDER_ID"]
-TARGET_FILENAME = "CW_2026-12-05.txt"  # Name of the file in Google Drive
+TARGET_FILENAME = "CW_2026-12-05.txt" # Name of the file in Google Drive
 GITHUB_DEST_PATH = "testfile.csv"  # Destination path inside your repo
 
 def main():
@@ -20,6 +20,7 @@ def main():
 
     # Search for the specific file inside the Drive folder
     query = f"'{FOLDER_ID}' in parents and name = '{TARGET_FILENAME}' and trashed = false"
+    print(query)
     results = service.files().list(q=query, fields="files(id, name, mimeType)").execute()
     files = results.get("files", [])
 
