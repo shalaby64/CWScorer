@@ -1,8 +1,8 @@
 name: Sync Google Drive to GitHub
 
 on:
-  schedule:
-    - cron: '0 * * * *' # Runs every hour; adjust as needed
+  #schedule:
+   # - cron: '* * * * *' # Runs every hour; adjust as needed
   workflow_dispatch:   # Allows manual triggers from the Actions tab
 
 permissions:
