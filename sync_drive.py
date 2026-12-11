@@ -8,7 +8,7 @@ from googleapiclient.http import MediaIoBaseDownload
 # Configuration from environment variables
 SERVICE_ACCOUNT_INFO = json.loads(os.environ["GDRIVE_SA_JSON"])
 FOLDER_ID = os.environ["GDRIVE_FOLDER_ID"]
-TARGET_FILENAME = "CW_2026-12-05.txt" # Name of the file in Google Drive
+TARGET_FILENAME = "Archive/CW_2026-12-05.txt" # Name of the file in Google Drive
 GITHUB_DEST_PATH = "testfile.csv"  # Destination path inside your repo
 
 def main():
