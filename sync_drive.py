@@ -52,19 +52,11 @@ else:
 
         #os.makedirs(os.path.dirname(GITHUB_DEST_PATH), exist_ok=True)
         # Download the file directly into the repo folder
-        with io.FileIO(GITHUB_DEST_PATH, "wb") as fh:
-            downloader = MediaIoBaseDownload(fh, request)
-            done = False
-            while not done:
-                status, done = downloader.next_chunk()
-                print(f"Download {int(status.progress() * 100)}%.")
-
-        with io.FileIO(GITHUB_DEST_PATH, "wb") as fh:
-            downloader = MediaIoBaseDownload(fh, request)
-            done = False
-            while not done:
-                status, done = downloader.next_chunk()
-                print(f"Download {int(status.progress() * 100)}%.")
+        buffer = io.BytesIO()
+        downloader = MediaIoBaseDownload(buffer, request)
+        done = False
+        while not done:
+            _, done = downloader.next_chunk()
 
         fh = io.BytesIO()
         downloader = MediaIoBaseDownload(fh, request)
@@ -72,7 +64,7 @@ else:
         while not done:
             status, done = downloader.next_chunk()
 
-        with open(output_name, 'wb') as f:
-            f.write(fh.getvalue())
-        print(f"Saved locally as: {output_name}")
+        buffer.seek(0)
+        df = pd.read_csv(buffer,sep="|")
+        print(df.head())
 
