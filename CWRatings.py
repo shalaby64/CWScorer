@@ -98,8 +98,6 @@ def subMakeGauge(cur,prev, title, base, showGauge):
 
     return fig
 
-st.set_page_config(page_title="Crossword Scorer", layout="wide")
-
 
 cwFile ='CW_LOG.csv' #st.file_uploader("Upload a CSV file", type=["csv"])
 if os.path.isfile(cwFile):
@@ -110,24 +108,25 @@ if os.path.isfile(cwFile):
     dts=df['date'].drop_duplicates().sort_values().to_list()[-2:]
     st.write(f"###### Crossword Frustration Level for {dts[1].strftime(dtFmt)}")
     t=df[df['date'].isin(dts)].pivot_table(index='puzzle',columns='date',values='rating',aggfunc='mean').reset_index()
+    for r in t.index:
+        puzz,prev, curr = t.loc[r,t.columns[:]]
+        score=list(levels.keys())[round(curr)]
+        histAvg=df[df['puzzle']==puzz]['rating'].mean()
+        fig=subMakeGauge( curr , prev,puzz, histAvg, True)
+        fig.update_layout(height=300, margin=dict(t=30, b=10, l=25, r=25))
+        if puzz.startswith('NY'):
+            foo=f"https://www.nytimes.com/crosswords/game/daily/{dts[-1].strftime('%Y/%m/%d')}"
+        else:
+            foo="https://play.usatoday.com/crossword"
 
-    c1,c2 = st.columns([.8,.2],gap='small',vertical_alignment='top')
-    cols = st.columns(len(t),gap='large')
-    for col, (_, r) in zip(cols, t.iterrows()):
-        with col:
-            score=list(levels.keys())[round(r.iloc[2])]
-            st.text(score, help=levels[score],text_alignment="center", width="stretch")
-            histAvg=df[df['puzzle']==r.iloc[0]]['rating'].mean()
-            fig=subMakeGauge(r.iloc[2], r.iloc[1],r.iloc[0], histAvg, True)
-            fig.update_layout(height=300, margin=dict(t=30, b=10, l=25, r=25))
-            st.plotly_chart(fig, width='content',key=r.iloc[0])
-            if r.iloc[0].startswith('NY'):
-                foo=f"https://www.nytimes.com/crosswords/game/daily/{dts[-1].strftime('%Y/%m/%d')}"
-            else:
-                foo="https://play.usatoday.com/crossword"
-            st.link_button(f"Go to {r.iloc[0]} Puzzle", foo,width ='stretch')
+        grid = st.grid(len(t), border=True)
+        with grid.cell():
+            st.text(score, help=levels[score], text_alignment="center", width="stretch")
+            st.plotly_chart(fig, width='content', key=puzz)
+            st.link_button(f"Go to {puzz} Puzzle", foo,width ='stretch')
 
     t = df.pivot_table(index='puzzle', columns='rating', values='clue_ref', aggfunc='count')
+    #st.write( df.nlargest(2, 'date'))
     foo=f"{int(t.sum().sum()):,}"
     t = t.fillna(0).T.reset_index()
     t.columns = ['Obscurity', 'NY Times', 'USA Today']
@@ -138,8 +137,10 @@ if os.path.isfile(cwFile):
     }).background_gradient(subset=["NY Times", 'USA Today'], cmap="Pastel1_r")\
         .set_properties(subset=['Obscurity'], **{'text-align': 'center'})
 
-    st.sidebar.write(f'*{foo} Clues Observed*' )
-    st.sidebar.table( styled_df, hide_index=True )
+    sidegrid=st.sidebar.grid(2,border=False)
+    with sidegrid.cell():
+        st.metric(f'*Clues Harvested*',foo,width='stretch' ,height='content' )
+        st.table( styled_df, hide_index=True )
 
     with st.sidebar.popover(f'**Show Obscurity levels**',width='stretch'):
         t = pd.DataFrame.from_dict(levels, orient='index')
@@ -278,15 +279,18 @@ if os.path.isfile(cwFile):
 
     t = filt.pivot_table(index='answer', columns='puzzle', values='rating', aggfunc=['count', 'median'],
                          margins=True).reset_index()
-    tots=df[df['answer'].isin(t['answer'])].groupby('answer').agg({'rating':['count','median']}).reset_index()
+    tots=df[df['answer'].isin(t['answer'])].groupby('answer').\
+        agg({'rating':['count','median'],'constructor':'nunique'}).reset_index()
     tots.columns=[''.join(c) for c in tots.columns]
 
     x = st.slider("# of Rows to View", 1, min(750,len(t)), 25, disabled=False)
     st.info(f"###### *Showing {x} most used answers for puzzles between "
             f"{' and '.join([d.strftime(dtFmt) for d in date_range], )} from {' and '.join(puzzle)}.*"
             )
+
     t.columns = [' '.join(c).strip() for c in t.columns]
     t=t.merge(tots, on='answer' )
+    #st.write(t.columns)
     t['median All'] = t['ratingmedian'].astype(int)
     t['% All'] = t['count All'] / t['ratingcount']
     t = t.sort_values('count All', ascending=False)[1:].head(x)
@@ -321,15 +325,17 @@ if os.path.isfile(cwFile):
         bgColor='white'
         bgColor="RdYlGn_r"
         #t.drop(columns=[c for c in t.columns[1:] if c.find('All') == -1], inplace=True)
-        t=t[['answer','median All','% All']]
+        t=t[['answer','median All','% All','constructornunique']]
         styled_df = t.head(x).style.format({
         '% All' : '{:,.0%}',
         'median All': '{:,.0f}'}).background_gradient(subset=['median All'], cmap=bgColor)
 
         st.dataframe(styled_df, column_config={
+
         "answer":st.column_config.TextColumn("Clue Answer"),
         "% All":st.column_config.NumberColumn("Frequency"),
-        "median All": st.column_config.NumberColumn("Obscurity")
+        "median All": st.column_config.NumberColumn("Obscurity"),
+        "constructornunique":st.column_config.NumberColumn("Favored"),
         }   , use_container_width=True, hide_index=True, height=750)
 
 else:
