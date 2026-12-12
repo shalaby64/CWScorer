@@ -27,6 +27,7 @@ jobs:
         env:
           GITHUB_DEST_PATH: './output'
           GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
+          GDRIVE_IN_FOLDER: ${{ secrets.GDRIVE_IN_FOLDER }}
           GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
         run: python sync_driveV1.py
 
