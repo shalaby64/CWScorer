@@ -1,46 +1,40 @@
-import io
 import os
 import json
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
-from googleapiclient.http import MediaIoBaseDownload
+from googleapiclient.http import MediaFileUpload
 
-# Configuration from environment variables
-SERVICE_ACCOUNT_INFO = json.loads(os.environ["GDRIVE_SA_JSON"])
-FOLDER_ID = os.environ["GDRIVE_FOLDER_ID"]
-TARGET_FILENAME = "Archive/CW_2026-12-05.txt" # Name of the file in Google Drive
-GITHUB_DEST_PATH = "testfile.csv"  # Destination path inside your repo
 
-def main():
-    creds = service_account.Credentials.from_service_account_info(
-        SERVICE_ACCOUNT_INFO,
-        scopes=["https://www.googleapis.com/auth/drive.readonly"]
-    )
-    service = build("drive", "v3", credentials=creds)
+# Authenticate using the Service Account JSON from environment variables
+SCOPES = ['https://googleapis.com']
+sa_info = json.loads(os.environ["GDRIVE_SA_JSON"])
+folder_id = os.environ['GDRIVE_FOLDER_ID']
+creds = service_account.Credentials.from_service_account_info(
+ sa_info, scopes=SCOPES)
+service = build("drive", "v3", credentials=creds)
 
-    # Search for the specific file inside the Drive folder
-    query = f"'{FOLDER_ID}' in parents and name = '{TARGET_FILENAME}' and trashed = false"
-    print(query)
-    results = service.files().list(q=query, fields="files(id, name, mimeType)").execute()
-    files = results.get("files", [])
+file_metadata = {
+    'name': 'CW_2026-12-05.txt',
+    'parents': [folder_id]
+}
+media = MediaFileUpload('CW_2026-12-05.txt', resumable=True)
 
-    if not files:
-        print(f"File '{TARGET_FILENAME}' not found in folder.")
-        return
+file = service.files().create(
+    body=file_metadata,
+    media_body=media,
+    fields='id',
+    supportsAllDrives=True
+).execute()
+print(f"Uploaded File ID: {file.get('id')}")
 
-    file_id = files[0]["id"]
-    request = service.files().get_media(fileId=file_id)
-
-    # Ensure the destination directory exists
-    os.makedirs(os.path.dirname(GITHUB_DEST_PATH), exist_ok=True)
-
-    # Download the file directly into the repo folder
-    with io.FileIO(GITHUB_DEST_PATH, "wb") as fh:
-        downloader = MediaIoBaseDownload(fh, request)
-        done = False
-        while not done:
-            status, done = downloader.next_chunk()
-            print(f"Download {int(status.progress() * 100)}%.")
-
-if __name__ == "__main__":
-    main()
+# print(f"Uploaded File ID: {file.get('id')}")
+# # Query files inside the target folder
+# folder_id = os.environ["GDRIVE_FOLDER_ID"]
+# query = f"'{folder_id}' in parents and trashed = false"
+# results = service.files().list(q=query, fields="files(id, name)").execute()
+# files = results.get("files", [])
+#
+# # Write results to a file in the repo
+# os.makedirs("output", exist_ok=True)
+# with open("output/drive_results.json", "w") as f:
+#     json.dump(files, f, indent=2)
