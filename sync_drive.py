@@ -6,7 +6,7 @@ from googleapiclient.http import MediaFileUpload
 
 
 # Authenticate using the Service Account JSON from environment variables
-SCOPES = ["https://googleapis.com/auth/drive.readonly"]
+SCOPES = ["https://www.googleapis.com/auth/drive.readonly"]
 sa_info = json.loads(os.environ["GDRIVE_SA_JSON"])
 folder_id = os.environ['GDRIVE_FOLDER_ID']
 creds = service_account.Credentials.from_service_account_info(
