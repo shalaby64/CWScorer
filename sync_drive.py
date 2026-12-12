@@ -13,20 +13,6 @@ creds = service_account.Credentials.from_service_account_info(
  sa_info, scopes=SCOPES)
 service = build("drive", "v3", credentials=creds)
 
-import os
-import io
-import json
-from google.oauth2 import service_account
-from googleapiclient.discovery import build
-from googleapiclient.http import MediaIoBaseDownload
-
-SCOPES = ['https://googleapis.com']
-sa_info = json.loads(os.environ['GCP_SA_KEY'])
-folder_id = os.environ['GDRIVE_FOLDER_ID']
-
-creds = service_account.Credentials.from_service_account_info(sa_info, scopes=SCOPES)
-service = build('drive', 'v3', credentials=creds)
-
 # 1. Search for non-trashed files inside the specific folder
 query = f"'{folder_id}' in parents and trashed = false"
 results = service.files().list(
