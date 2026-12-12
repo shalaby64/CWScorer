@@ -25,6 +25,7 @@ jobs:
 
       - name: Run Python script
         env:
+          GITHUB_DEST_PATH: './output'
           GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
           GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
         run: python sync_driveV1.py
