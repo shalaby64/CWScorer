@@ -13,28 +13,63 @@ creds = service_account.Credentials.from_service_account_info(
  sa_info, scopes=SCOPES)
 service = build("drive", "v3", credentials=creds)
 
-file_metadata = {
-    'name': 'CW_2026-12-05.txt',
-    'parents': [folder_id]
-}
-media = MediaFileUpload('CW_2026-12-05.txt', resumable=True)
+import os
+import io
+import json
+from google.oauth2 import service_account
+from googleapiclient.discovery import build
+from googleapiclient.http import MediaIoBaseDownload
 
-file = service.files().create(
-    body=file_metadata,
-    media_body=media,
-    fields='id',
+SCOPES = ['https://googleapis.com']
+sa_info = json.loads(os.environ['GCP_SA_KEY'])
+folder_id = os.environ['GDRIVE_FOLDER_ID']
+
+creds = service_account.Credentials.from_service_account_info(sa_info, scopes=SCOPES)
+service = build('drive', 'v3', credentials=creds)
+
+# 1. Search for non-trashed files inside the specific folder
+query = f"'{folder_id}' in parents and trashed = false"
+results = service.files().list(
+    q=query,
+    fields="files(id, name, mimeType)",
+    includeItemsFromAllDrives=True,
     supportsAllDrives=True
 ).execute()
-print(f"Uploaded File ID: {file.get('id')}")
 
-# print(f"Uploaded File ID: {file.get('id')}")
-# # Query files inside the target folder
-# folder_id = os.environ["GDRIVE_FOLDER_ID"]
-# query = f"'{folder_id}' in parents and trashed = false"
-# results = service.files().list(q=query, fields="files(id, name)").execute()
-# files = results.get("files", [])
-#
-# # Write results to a file in the repo
-# os.makedirs("output", exist_ok=True)
-# with open("output/drive_results.json", "w") as f:
-#     json.dump(files, f, indent=2)
+files = results.get('files', [])
+
+if not files:
+    print("No files found.")
+else:
+    print(len(files),'Found')
+    # for file in files:
+    #     file_id = file['id']
+    #     file_name = file['name']
+    #     mime_type = file['mimeType']
+    #     print(f"Found: {file_name} ({mime_type})")
+
+    #     # 2. Download or export the file
+    #     if mime_type == 'application/vnd.google-apps.document':
+    #         request = service.files().export_media(fileId=file_id, mimeType='text/plain')
+    #         output_name = f"{file_name}.txt"
+    #     elif mime_type == 'application/vnd.google-apps.spreadsheet':
+    #         request = service.files().export_media(fileId=file_id, mimeType='text/csv')
+    #         output_name = f"{file_name}.csv"
+    #     elif mime_type.startswith('application/vnd.google-apps.'):
+    #         print(f"Skipping unsupported Google Workspace type: {mime_type}")
+    #         continue
+    #     else:
+    #         # Standard binary/text files (PDF, CSV, TXT, JSON, etc.)
+    #         request = service.files().get_media(fileId=file_id, supportsAllDrives=True)
+    #         output_name = file_name
+
+    #     fh = io.BytesIO()
+    #     downloader = MediaIoBaseDownload(fh, request)
+    #     done = False
+    #     while not done:
+    #         status, done = downloader.next_chunk()
+
+    #     with open(output_name, 'wb') as f:
+    #         f.write(fh.getvalue())
+    #     print(f"Saved locally as: {output_name}")
+
