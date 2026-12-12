@@ -1,6 +1,7 @@
 import os
 import io
 import json
+import pandas as pd
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaIoBaseDownload
@@ -65,6 +66,6 @@ else:
             status, done = downloader.next_chunk()
 
         buffer.seek(0)
-        df = pd.read_csv(buffer,sep="|")
+        df = pd.read_csv(buffer,encoding='utf-8',sep='|')
         print(df.head())
 
