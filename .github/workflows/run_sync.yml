@@ -27,7 +27,7 @@ jobs:
         env:
           GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
           GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
-        run: python sync_driveV1.py
+        run: python sync_drive.py
 
       - name: Commit and push results
         run: |
