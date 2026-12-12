@@ -2,6 +2,10 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
+import matplotlib.pyplot as plt
+import matplotlib.colors as mcolors
+import numpy as np
+
 import os
 from wordcloud import WordCloud
 
@@ -95,7 +99,6 @@ def subMakeGauge(cur,prev, title, base, showGauge):
     return fig
 
 st.set_page_config(page_title="Crossword Scorer", layout="wide")
-
 
 
 cwFile ='CW_LOG.csv' #st.file_uploader("Upload a CSV file", type=["csv"])
@@ -282,17 +285,41 @@ if os.path.isfile(cwFile):
     t.columns = [' '.join(c).strip() for c in t.columns]
     t['% All']=t['count All']/t['count All'][-1:].values[0]
     t=t.sort_values('count All', ascending=False)[1:].head(x)
-    wc = WordCloud(width=800, height=400,  relative_scaling=.5,
-        min_font_size = 10, max_font_size = 100,colormap="RdYlGn_r",
-    ).fit_words(dict(zip(t['answer'],t['count All'])))
+
+    cmap = plt.get_cmap("RdYlGn")
+    # Custom alternative:
+    # cmap = mcolors.LinearSegmentedColormap.from_list("custom", ["#d73027", "#1a9850"])
+    # 2. Sample 5 evenly spaced points from 0.0 to 1.0 and map to keys 1–5
+    colorScale = list(range(1,5)) # [1, 2, 3, 4, 5]
+    category_colors = {
+        k: mcolors.to_hex(cmap(val))
+        for k, val in zip(colorScale, np.linspace(0, 1, len(colorScale)))
+    }
+
+    default_color = "#7f7f7f"  # Gray fallback
+
+    word_to_freq = dict(zip(t["answer"], t["count All"]))
+    word_to_cat = dict(zip(t["answer"], t["mean All"]))
+
+    def category_color_func(word, **kwargs):
+        category = word_to_cat.get(word)
+        return category_colors.get(category, default_color)
+
+    wc = WordCloud(width=800, height=400, relative_scaling=0,
+            min_font_size=10, max_font_size=100 # colormap="RdYlGn",
+    ).generate_from_frequencies(word_to_freq)
+    wc.recolor(color_func=category_color_func)
     st.image(wc.to_array(), use_container_width=True)
-    t.drop(columns=[c for c in t.columns[1:] if c.find('All') == -1], inplace=True)
-    styled_df = t.head(x).style.format({
-        '% All' : '{:,.2%}',
-        'mean All': '{:,.0f}',
-        'count All': '{:,d}'}).background_gradient(subset=["count All"], cmap="RdYlGn")
 
     with st.expander('Not So Subtle Hints'):
+        bgColor='white'
+        bgColor="RdYlGn"
+        t.drop(columns=[c for c in t.columns[1:] if c.find('All') == -1], inplace=True)
+        styled_df = t.head(x).style.format({
+        '% All' : '{:,.2%}',
+        'mean All': '{:,.0f}',
+        'count All': '{:,d}'}).background_gradient(subset=["count All",'mean All'], cmap=bgColor)
+
         st.dataframe(styled_df, column_config={
         "answer":st.column_config.TextColumn("Clue Answer"),
         "% All":st.column_config.NumberColumn("Frequency %"),
