@@ -276,34 +276,40 @@ if os.path.isfile(cwFile):
                     st.link_button(f"Go to {t.loc[0,'puzzle']} Puzzle", foo, width='stretch')
         st.divider()
 
-    t = filt.pivot_table(index='answer', columns='puzzle', values='rating', aggfunc=['count', 'mean'],
+    t = filt.pivot_table(index='answer', columns='puzzle', values='rating', aggfunc=['count', 'median'],
                          margins=True).reset_index()
+    tots=df[df['answer'].isin(t['answer'])].groupby('answer').agg({'rating':['count','median']}).reset_index()
+    tots.columns=[''.join(c) for c in tots.columns]
+
     x = st.slider("# of Rows to View", 1, min(750,len(t)), 25, disabled=False)
     st.info(f"###### *Showing {x} most used answers for puzzles between "
             f"{' and '.join([d.strftime(dtFmt) for d in date_range], )} from {' and '.join(puzzle)}.*"
             )
     t.columns = [' '.join(c).strip() for c in t.columns]
-    t['% All']=t['count All']/t['count All'][-1:].values[0]
-    t=t.sort_values('count All', ascending=False)[1:].head(x)
+    t=t.merge(tots, on='answer' )
+    t['median All'] = t['ratingmedian'].astype(int)
+    t['% All'] = t['count All'] / t['ratingcount']
+    t = t.sort_values('count All', ascending=False)[1:].head(x)
 
-    cmap = plt.get_cmap("RdYlGn")
+    cmap = plt.get_cmap("RdYlGn_r")
     # Custom alternative:
     # cmap = mcolors.LinearSegmentedColormap.from_list("custom", ["#d73027", "#1a9850"])
     # 2. Sample 5 evenly spaced points from 0.0 to 1.0 and map to keys 1–5
-    colorScale = list(range(1,5)) # [1, 2, 3, 4, 5]
+    colorScale = list(range(1,6)) # [1, 2, 3, 4, 5]
     category_colors = {
         k: mcolors.to_hex(cmap(val))
         for k, val in zip(colorScale, np.linspace(0, 1, len(colorScale)))
     }
 
-    default_color = "#7f7f7f"  # Gray fallback
+
+    #default_color = "white"  # Gray fallback
 
     word_to_freq = dict(zip(t["answer"], t["count All"]))
-    word_to_cat = dict(zip(t["answer"], t["mean All"]))
+    word_to_cat = dict(zip(t["answer"], t["median All"]))
 
     def category_color_func(word, **kwargs):
         category = word_to_cat.get(word)
-        return category_colors.get(category, default_color)
+        return category_colors.get(category)
 
     wc = WordCloud(width=800, height=400, relative_scaling=0,
             min_font_size=10, max_font_size=100 # colormap="RdYlGn",
@@ -313,18 +319,17 @@ if os.path.isfile(cwFile):
 
     with st.expander('Not So Subtle Hints'):
         bgColor='white'
-        bgColor="RdYlGn"
-        t.drop(columns=[c for c in t.columns[1:] if c.find('All') == -1], inplace=True)
+        bgColor="RdYlGn_r"
+        #t.drop(columns=[c for c in t.columns[1:] if c.find('All') == -1], inplace=True)
+        t=t[['answer','median All','% All']]
         styled_df = t.head(x).style.format({
-        '% All' : '{:,.2%}',
-        'mean All': '{:,.0f}',
-        'count All': '{:,d}'}).background_gradient(subset=["count All",'mean All'], cmap=bgColor)
+        '% All' : '{:,.0%}',
+        'median All': '{:,.0f}'}).background_gradient(subset=['median All'], cmap=bgColor)
 
         st.dataframe(styled_df, column_config={
         "answer":st.column_config.TextColumn("Clue Answer"),
-        "% All":st.column_config.NumberColumn("Frequency %"),
-        "count All": st.column_config.NumberColumn("Counts"),
-        "mean All": st.column_config.NumberColumn("Obscurity")
+        "% All":st.column_config.NumberColumn("Frequency"),
+        "median All": st.column_config.NumberColumn("Obscurity")
         }   , use_container_width=True, hide_index=True, height=750)
 
 else:
