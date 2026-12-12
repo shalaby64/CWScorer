@@ -31,7 +31,7 @@ st.set_page_config(
     page_title="Crossed By Crosswords",
     page_icon="📈",
     layout="wide",
-    initial_sidebar_state="auto",
+    initial_sidebar_state="visible",
     # menu_items={                     # Custom links in the top-right menu
     #     'Get help': 'https://dfcgov.sharepoint.com/:x:/r/sites/OPIWorkingTeam/_layouts/15/Doc.aspx?sourcedoc=%7BCD442820-C3A8-4DC3-808C-7C3C3E721619%7D&file=FY27%20Target%20Tracker.xlsx&fromShare=true&action=default&mobileredirect=true',
     #     'Report a bug': 'https://teams.microsoft.com/l/message/19:meeting_YTA5ZjRjMTEtMWRjYS00YzI3LWI3M2ItM2RkNDY1YzQwZjg5@thread.v2/1794868473781?context=%7B%22contextType%22%3A%22chat%22%7D',
