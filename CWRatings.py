@@ -215,9 +215,9 @@ if os.path.isfile(cwFile):
 
     t=df.groupby(['date']).agg({'clue_ref':'count'}).sort_values('date')
     t['cum']=t["clue_ref"].cumsum()
-    st.write(t)
-    curr=t['cum'][-1]
-    prev= t['cum'][-2]
+    #st.write(t.iloc[-2]['cum'])
+    curr=t.iloc[-1]['cum']
+    prev= t.iloc[-2]['cum']
 
     with st.sidebar.container(border=False):
         fig=subMakeGauge(curr,prev,f"GROK harvesting thru {t.index[-1].strftime(dtFmt)}",0,False)
