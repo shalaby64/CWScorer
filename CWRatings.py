@@ -154,7 +154,7 @@ if os.path.isfile(cwFile):
     with c1:
         t = df.groupby(['day', 'puzzle']).agg({'rating': 'mean'}).reset_index()
         t["day"] = pd.Categorical(t["day"].str.strip(), categories=day_order, ordered=True)
-        t.sort_values('day', inplace=True)
+        t=t.sort_values('day')
         fig = px.line(
             t,
             x="day",
@@ -215,6 +215,7 @@ if os.path.isfile(cwFile):
 
     t=df.groupby(['date']).agg({'clue_ref':'count'}).sort_values('date')
     t['cum']=t["clue_ref"].cumsum()
+    st.write(t)
     curr=t['cum'][-1]
     prev= t['cum'][-2]
 
@@ -324,7 +325,7 @@ if os.path.isfile(cwFile):
                 with col1:
                     t = filt[filt['puzzle'] == p].groupby(['day', 'clue_type']).agg({'rating': 'mean'}).reset_index()
                     t["day"] = pd.Categorical(t["day"].str.strip(), categories=day_order, ordered=True)
-                    t.sort_values('day', inplace=True)
+                    t=t.sort_values('day')
                     fig = px.line(
                         t,
                         x="day",
