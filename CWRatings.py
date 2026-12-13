@@ -50,6 +50,7 @@ plConfig = {
         "zoomIn2d",
         "zoomOut2d",
         "autoScale2d",
+        "toImage",
         #"resetScale2d",
     ],
 }
