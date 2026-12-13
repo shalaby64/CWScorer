@@ -80,6 +80,7 @@ plConfig = {
     ],
 }
 levels={
+    'GROK Got Lazy': 'No harvests for the day',
     'Smooth Sailing':'Everything is fine. I’m practically meditating',
     'Mildly Miffed': 'A minor hiccup, like stepping on a Lego with shoes on',
     'Sighing Loudly':'My eye just started twitching, and I’m questioning my life choices',
@@ -175,24 +176,19 @@ if os.path.isfile(cwFile):
     st.write(f"###### Today's Frustration Level" )
     t=df[df['date'].isin(dts)].pivot_table(index='puzzle',columns='date',values='rating',aggfunc='mean',fill_value=0).reset_index()
     cols = st.columns(len(t), gap='small')
-    st.write(t)
     for col, (_, r) in zip(cols, t.iterrows()):
         with col:
             puzz,prev, curr = r
-            err='' if curr==0 else f'{puzz} (No Data Today)'
             score=list(levels.keys())[round(curr)]
             histAvg=df[df['puzzle']==puzz]['rating'].mean()
-            if err!='':
-                fig=subMakeGauge( curr , prev,puzz, histAvg, True)
-            else:
-                fig = subMakeGauge(curr, prev, err, histAvg, False)
+            fig=subMakeGauge( curr , prev,puzz, histAvg, bool(curr))
             fig.update_layout(height=300, margin=dict(t=30, b=10, l=25, r=25))
             if puzz.startswith('NY'):
                 foo=f"https://www.nytimes.com/crosswords/game/daily/{dts[-1].strftime('%Y/%m/%d')}"
             else:
                 foo="https://play.usatoday.com/crossword"
             with st.container(key=r,border=True):
-                st.text(score, help=levels[score], text_alignment="center", width="stretch")
+                st.text(f'Kinda {score}', help=levels[score], text_alignment="center", width="stretch")
                 st.plotly_chart(fig, width='content', config=plConfig)
                 st.link_button(f"Go to {puzz} Puzzle", foo,width ='stretch' )
     c1, c2 = st.columns(2, gap='small', border=True)
@@ -276,7 +272,7 @@ if os.path.isfile(cwFile):
 
         with st.sidebar.popover(f'**Show Obscurity levels**',width='stretch'):
             t = pd.DataFrame.from_dict(levels, orient='index')
-            t = t.reset_index().reset_index()
+            t = t[1:].reset_index().reset_index()
             t.columns = ['Level', 'Feeling', 'Action']
             t['Level'] = t['Level'] + 1
             styled_df = t.style.background_gradient(cmap=ColorMap).set_table_styles([
@@ -354,7 +350,7 @@ if os.path.isfile(cwFile):
         foo = f"{filt.iloc[0]['date'].strftime(dtFmt)} Single Day Rage" if filt['date'].nunique() == 1 else 'Trends for the Geeks'
         with st.expander(foo):
             if filt['date'].nunique() == 1:
-                t = filt[filt['puzzle'].isin(puzzle)].groupby(['puzzle', 'day', 'date']).agg(
+                t = filt[filt['puzzle'].isin(puzzle)].groupby(['puzzle', 'day', 'date'],dropna=True).agg(
                     {'rating': 'mean'}).reset_index()
                 cols = st.columns(len(t), gap='small')
                 for col, (_, r) in zip(cols, t.iterrows()):
