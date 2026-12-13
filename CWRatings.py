@@ -22,13 +22,20 @@ st.markdown(
           .stAppViewContainer {
               zoom: 1;
           }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+st.html(
+    """
+    <style>
         .st-key-no_expand_chart [data-testid="stElementToolbar"],
         .st-key-no_expand_chart button[title="View fullscreen"] {
             display: none !important;
         }
     </style>
-    """,
-    unsafe_allow_html=True,
+    """
 )
 
 st.set_page_config(
