@@ -31,10 +31,11 @@ jobs:
         run: python sync_drive.py
 
       - name: Commit and push changes
-        uses: stefanzweifel/git-auto-commit-action@v7
+        uses: shalaby64/git-auto-commit-action@v7
         with:
           commit_message: "chore: automatically update output.txt"
-          file_pattern: "output.txt"- name: Commit and push results
+          file_pattern: "CW_LOG.csv"
+      #- name: Commit and push results
         # run: |
         #   git config --local user.email "github-actions[bot]@https://github.com"
         #   git config --local user.name "github-actions[bot]"
