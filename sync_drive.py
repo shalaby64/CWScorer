@@ -165,7 +165,8 @@ else:
 
             fh = io.BytesIO()
             buffer.seek(0)
-            t = pd.read_csv(f, encoding='utf-8', sep='|')
+            print(f'Processing {f}')
+            t = pd.read_csv(buffer, encoding='utf-8', sep='|')
             if len(t) < 50:
                 print(f'{f} is too small with {len(t)} rows')
             else:
