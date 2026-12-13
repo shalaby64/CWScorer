@@ -32,13 +32,27 @@ st.set_page_config(
     page_icon="📈",
     layout="wide",
     initial_sidebar_state="expanded",
-    # menu_items={                     # Custom links in the top-right menu
-    #     'Get help': 'https://dfcgov.sharepoint.com/:x:/r/sites/OPIWorkingTeam/_layouts/15/Doc.aspx?sourcedoc=%7BCD442820-C3A8-4DC3-808C-7C3C3E721619%7D&file=FY27%20Target%20Tracker.xlsx&fromShare=true&action=default&mobileredirect=true',
-    #     'Report a bug': 'https://teams.microsoft.com/l/message/19:meeting_YTA5ZjRjMTEtMWRjYS00YzI3LWI3M2ItM2RkNDY1YzQwZjg5@thread.v2/1794868473781?context=%7B%22contextType%22%3A%22chat%22%7D',
-    #     'About': "Developed By SIKICH LLC for Sole Use of DFC"
+    # menu_items={                     # Custom http links in the top-right menu
+    #     'Get help':
+    #     'Report a bug': ,
+    #     'About': 
     # }
 )
 #Globals
+#Potly icon bars
+plConfig = {
+    "displaylogo": True,  # Removes the Plotly logo
+    "modeBarButtonsToRemove": [
+        "zoom2d",
+        "pan2d",
+        "select2d",
+        "lasso2d",
+        "zoomIn2d",
+        "zoomOut2d",
+        "autoScale2d",
+        "resetScale2d",
+    ],
+}
 levels={
     'Smooth Sailing':'Everything is fine. I’m practically meditating',
     'Mildly Miffed': 'A minor hiccup, like stepping on a Lego with shoes on',
@@ -148,7 +162,7 @@ if os.path.isfile(cwFile):
                 foo="https://play.usatoday.com/crossword"
             with st.container(key=r,border=True):
                 st.text(score, help=levels[score], text_alignment="center", width="stretch")
-                st.plotly_chart(fig, width='content', config={"displayModeBar": False})
+                st.plotly_chart(fig, width='content', config=plConfig)
                 st.link_button(f"Go to {puzz} Puzzle", foo,width ='stretch' )
     c1, c2 = st.columns(2, gap='small', border=True)
     with c1:
@@ -172,7 +186,7 @@ if os.path.isfile(cwFile):
             legend=dict(orientation="h", yanchor="bottom", y=-1, xanchor="center", x=.5),
             legend_title_text="Puzzle Curator"
         )
-        st.plotly_chart(fig, width='content', height='content', config={"displayModeBar": False})
+        st.plotly_chart(fig, width='content', height='content', config=plConfig)
     with c2:
         t = df.groupby(['clue_type', 'puzzle']).agg(cnts=('clue_ref', 'count')).reset_index()
         t['value'] = (t['cnts'] / t['cnts'].sum()) * 100
@@ -198,7 +212,7 @@ if os.path.isfile(cwFile):
             legend_title_text="Puzzle Curator"
         )
         fig.update_xaxes(categoryorder="total descending")
-        st.plotly_chart(fig, width='content', height='content',config={"displayModeBar": False})
+        st.plotly_chart(fig, width='content', height='content',config= plConfig)
         
     #Build The Side Bar
     t = df.pivot_table(index='puzzle', columns='rating', values='clue_ref', aggfunc='count',fill_value=0)
@@ -222,7 +236,7 @@ if os.path.isfile(cwFile):
     with st.sidebar.container(border=False):
         fig=subMakeGauge(curr,prev,f"GROK harvesting thru {t.index[-1].strftime(dtFmt)}",0,False)
         fig.update_layout(margin=dict(l=0, r=0, t=15, b=0))
-        st.plotly_chart(fig,height=100,width='content', config={"displayModeBar": False})
+        st.plotly_chart(fig,height=100,width='content', config=plConfig)
         #st.metric(f'*Clues Harvested*',curr, prev, width='stretch' ,height='content' )
         st.table( styled_df, hide_index=True )
 
@@ -317,7 +331,7 @@ if os.path.isfile(cwFile):
                         fig = subMakeGauge(curr, curr, puzz, histAvg, True)
                         fig.update_layout(height=300, margin=dict(t=30, b=10, l=25, r=25))
                         st.text(score, help=levels[score], text_alignment="center", width="stretch")
-                        st.plotly_chart(fig, width='content', key=r , config={"displayModeBar": False})
+                        st.plotly_chart(fig, width='content', key=r , config=plConfig)
                         if puzz.startswith('NY'):
                             foo = f"https://www.nytimes.com/crosswords/game/daily/{t['date'].dt.strftime('%Y/%m/%d')}"
                         else:
@@ -348,7 +362,7 @@ if os.path.isfile(cwFile):
                             #legend_title_text="Clue Types"
                         ) 
                         #fig.update_traces(texttemplate='%{x}',textposition="top center" )
-                        st.plotly_chart(fig, width='content', height='content',key=f'li{p}', config={"displayModeBar": False})
+                        st.plotly_chart(fig, width='content', height='content',key=f'li{p}', config=plConfig)
                     with col2:
                         t = filt[filt['puzzle'] == p].groupby(['constructor']).agg(vals=('rating', 'mean')).reset_index()
                         grpColors = px.colors.qualitative.G10
@@ -367,7 +381,7 @@ if os.path.isfile(cwFile):
                             #legend=dict(orientation="h", yanchor="bottom", y=-.5, xanchor="center", x=.5),
 
                         ) 
-                        st.plotly_chart(fig, width='content', height='content',key=f'pie{p}', config={"displayModeBar": False})
+                        st.plotly_chart(fig, width='content', height='content',key=f'pie{p}', config=plConfig)
 else:
     st.info(f"👆 {cwFile}  Does Not Exist")
 
