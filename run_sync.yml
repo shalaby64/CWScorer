@@ -32,8 +32,12 @@ jobs:
         run: python sync_driveV1.py
 
       - name: Commit and push results
-        run: |
-          git config --local user.email "github-actions[bot]@https://github.com"
-          git config --local user.name "github-actions[bot]"
-          git add output/
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Update Drive results" && git push)
+        uses: shalaby64/git-auto-commit-action@v7
+        commit_message: "CW Refresh: automatically update output.txt"
+        file_pattern: "CW_LOG.csv"
+
+        #run: |
+        #  git config --local user.email "github-actions[bot]@https://github.com"
+        #  git config --local user.name "github-actions[bot]"
+        #  git add output/
+         # git diff --quiet && git diff --staged --quiet || (git commit -m "Update Drive results" && git push)
