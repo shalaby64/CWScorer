@@ -125,7 +125,7 @@ def subMakeGauge(cur,prev, title, base, showGauge):
 
     return fig
 
-cwFile ='CW_LOG_PROD.csv' #st.file_uploader("Upload a CSV file", type=["csv"])
+cwFile ='CW_LOG.csv' #st.file_uploader("Upload a CSV file", type=["csv"])
 if os.path.isfile(cwFile):
     df = pd.read_csv(cwFile,encoding='utf-8',sep='|')
     df['date'] = pd.to_datetime(df['date'],errors='coerce')
