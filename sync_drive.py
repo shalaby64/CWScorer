@@ -71,3 +71,6 @@ else:
         df = pd.read_csv(buffer,encoding='utf-8',sep='|')
         print(df.head())
 
+    df=pd.read_ccv('CW_LOG.csv',encoding='utf-8',sep='|')
+    print(df['date'].max())
+

@@ -28,10 +28,7 @@ jobs:
           GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
           GDRIVE_IN_FOLDER: ${{ secrets.GDRIVE_IN_FOLDER }}
           GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
-        run: |
-          echo "SA_JSON length: ${#GDRIVE_SA_JSON}"
-          echo "IN_FOLDER length: ${#GDRIVE_IN_FOLDER}"
-          echo "FOLDER_ID length: ${#GDRIVE_FOLDER_ID}"
+
         run: python sync_driveV1.py
 
       - name: Commit and push results
