@@ -22,6 +22,18 @@ st.markdown(
           .stAppViewContainer {
               zoom: 1;
           }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+st.html(
+    """
+    <style>
+        .st-key-no_expand_chart [data-testid="stElementToolbar"],
+        .st-key-no_expand_chart button[title="View fullscreen"] {
+            display: none !important;
+        }
         [data-testid="stMetric"] {
             display: flex;
             flex-direction: column;
@@ -35,22 +47,7 @@ st.markdown(
             display: flex;
             justify-content: center;
         }
-        [data-testid="stMetricDelta"] > div {
-            justify-content: center;
-        }
 
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
-
-st.html(
-    """
-    <style>
-        .st-key-no_expand_chart [data-testid="stElementToolbar"],
-        .st-key-no_expand_chart button[title="View fullscreen"] {
-            display: none !important;
-        }
     </style>
     """
 )
