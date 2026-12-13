@@ -112,7 +112,7 @@ CLUE_TYPE_MAP = {
     'theme/pun': 'Theme',
 }
 
-dtFmt="%Y-%m-%d"
+dtFmt="%Y-%m-%d %H:%M:%S"
 print(f'initiating job / {time.strftime(dtFmt)}')
 print('Waiting for Google Authenticating...')
 # Authenticate Google Access using the Service Account JSON from environment variables
@@ -135,7 +135,7 @@ results = service.files().list(
 print('Authenticated and Queried....')
 
 files = results.get('files', [])
-
+#Code above is customizable to the file sources
 if not files:
     print("No New files found.")
 else:
@@ -165,46 +165,56 @@ else:
 
             fh = io.BytesIO()
             buffer.seek(0)
-            print(f'Processing {f}')
-            t = pd.read_csv(buffer, encoding='utf-8', sep='|')
-            if len(t) < 50:
-                print(f'{f} is too small with {len(t)} rows')
+            #Processing The File once read through system specific methods
+            print(f'\nChecking {os.path.basename(f)}', end='\t')
+            gFile = pd.read_csv(f, encoding='utf-8', sep='|')
+            if len(gFile) < 50:
+                print(f'{f} is too small with {len(gFile)} rows')
             else:
-                t=t.drop(t[t['clue_ref'].str.upper() == 'TOTAL'].index )
-                t=t.dropna(subset=['date', 'direction', 'clue_ref'] )
-                t.columns = ['puzzle' if c.startswith('puzzle') else c for c in t.columns]
-                puzDate = pd.to_datetime(t['date'].max())
-                if puzDate not in pd.to_datetime(dfMain['date']).drop_duplicates().to_list():
-                    t['Source'] = os.path.basename(f)
-                    e = [c for c in t.columns if c.find('author') > -1][0]
-                    t=t.rename(columns={'distance_rating_1to5': 'rating', 'clue text': 'clue_text', e: 'authors',
-                                      'clue_type': 'clue_type_raw'})
-                    t['clue_type'] = t['clue_type_raw'].str.strip().str.lower().map(CLUE_TYPE_MAP).fillna('Other')
-                    t[['constructor', 'editor']] = [subParseCredits(item) for item in t['authors']]
-                    t['day'] = pd.to_datetime(t['date']).dt.day_name()
-                    # cleanse puzzle name
-                    for e in ['NYT', 'USA']:
-                        t.loc[t['puzzle'].str.find(e) > -1, 'puzzle'] = e
-                    print(f'Added {len(t)} from {os.path.basename(f)} rows')
-                    df = pd.concat([df, t])
-                    doPuz.append(True)
-                else:
-                    print(f'{puzDate} Accounted For')
+                gFile = gFile.drop(gFile[gFile['clue_ref'].str.upper() == 'TOTAL'].index)
+                gFile = gFile.dropna(subset=['date', 'direction', 'clue_ref'])
+                gFile.columns = ['puzzle' if c.startswith('puzzle') else c for c in gFile.columns]
+                gFile['date'] = pd.to_datetime(gFile['date']).dt.date
+                # cleanse puzzle name
+                for e in ['NYT', 'USA']:
+                    gFile.loc[gFile['puzzle'].str.contains(e), 'puzzle'] = e
+                puzDate = gFile.groupby(['puzzle']).agg({'date': 'max'}).reset_index()
+                # display(puzDate)
+                for r in puzDate.index:
+                    puzz, pDate = puzDate.iloc[r].values
+                    inMain = dfMain[(pd.to_datetime(dfMain['date']).dt.date == pDate) & (dfMain['puzzle'] == puzz)][
+                        ['puzzle', 'date']].drop_duplicates()
+                    if len(inMain) == 0:
+                        t = gFile[(gFile['date'] == pDate) & (gFile['puzzle'] == puzz)].copy()
+                        t['Source'] = os.path.basename(f)
+                        e = [c for c in t.columns if c.find('author') > -1][0]
+                        t = t.rename(columns={'distance_rating_1to5': 'rating', 'clue text': 'clue_text', e: 'authors',
+                                              'clue_type': 'clue_type_raw'})
+                        t['clue_type'] = t['clue_type_raw'].str.strip().str.lower().map(CLUE_TYPE_MAP).fillna('Other')
+                        t[['constructor', 'editor']] = [subParseCredits(item) for item in t['authors']]
+                        t['day'] = pd.to_datetime(t['date']).dt.day_name()
+                        print(f'Found {len(t)} clues in {puzz}/ {pDate}')
+                        df = pd.concat([df, t])
+                        doPuz.append(f'{puzz}/{pDate}')
+                    else:
+                        print(f'{puzz}/{pDate} Accounted For', end=',')
         except Exception as e:
             print(f'{f} Error {e}')
 
-    # Commit New Data for any files processed
-    if True in doPuz:
-        if set(dfMain.columns).difference(df.columns) == set():
-            # df.drop(df[df['answer_length'].isna()].index,inplace=True)
-            df.to_csv(mainDB, mode='a', header=False, index=False, encoding='utf-8', sep='|')
-            print(f'Added {len(df)} rows')
-            doPuz = False
-            print(
-                df.groupby(['date', 'puzzle'], dropna=False).agg(clues=('puzzle', 'count'),
-                                                                 difficulty=('rating', 'mean')))
-        else:
-            print(f'Mismatched Columns,{set(dfMain.columns).difference(df.columns)}')
-    else:
-        print('No New Date to Add')
+    # Commit New Data for after passing QA Check
+    errChecks = []
+    if not errChecks:
+        e = doPuz
+        errChecks.append(['New Data Detected', doPuz != [], ','.join(doPuz)])
+        e = set(dfMain.columns).difference(df.columns)
+        errChecks.append(['Columns Match', e == set(), e])
+        e = df.columns[df.isna().any()]
+        errChecks.append(['No Empty Columns', len(e) == 0, e])
+        # All checks passed means no False tests performed
+    if False not in [e[1] for e in errChecks]:
+        #df.to_csv(mainDB, mode='a', header=False, index=False, encoding='utf-8', sep='|')
+        print(f'Added {len(df)} rows')
+        errChecks.append(['Redo after adding rows', False, len(df)])
+        print(df.groupby(['date', 'puzzle'], dropna=False).agg(clues=('puzzle', 'count'), obscurity=('rating', 'mean')))
+    print(pd.DataFrame(errChecks, columns=['QA Step', 'Pass', 'Value']))
     print(f'Process Completed for {time.strftime(dtFmt)}')
