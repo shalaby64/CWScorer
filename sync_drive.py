@@ -152,7 +152,6 @@ else:
     df = pd.DataFrame()
     for gFile in files[:]:
         try:
-            doPuz.append(False)
             # 2. Download or export the file from Google Drive
             f,request=subResolveGoogleObject(gFile)
             #os.makedirs(os.path.dirname(GITHUB_DEST_PATH), exist_ok=True)
