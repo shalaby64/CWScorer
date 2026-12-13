@@ -22,12 +22,11 @@ st.markdown(
           .stAppViewContainer {
               zoom: 1;
           }
-        button[title="View fullscreen"],
-            [data-testid="stElementToolbar"] button[aria-label="Fullscreen"],
-            [data-testid="stElementToolbar"] {
+        .st-key-no_expand_chart [data-testid="stElementToolbar"],
+        .st-key-no_expand_chart button[title="View fullscreen"] {
             display: none !important;
-            }
-     </style>
+        }
+    </style>
     """,
     unsafe_allow_html=True,
 )
@@ -239,7 +238,7 @@ if os.path.isfile(cwFile):
     curr=t.iloc[-1]['cum']
     prev= t.iloc[-2]['cum']
 
-    with st.sidebar.container(border=False):
+    with st.sidebar.container(border=False, key="no_expand_chart"):
         fig=subMakeGauge(curr,prev,f"GROK harvesting thru {t.index[-1].strftime(dtFmt)}",0,False)
         fig.update_layout(margin=dict(l=0, r=0, t=15, b=0))
         st.plotly_chart(fig,height=100,width='content', config=plConfig)
