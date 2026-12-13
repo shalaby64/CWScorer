@@ -30,9 +30,13 @@ jobs:
           GDRIVE_IN_FOLDER: ${{ secrets.GDRIVE_IN_FOLDER }}
         run: python sync_drive.py
 
-      - name: Commit and push results
-        run: |
-          git config --local user.email "github-actions[bot]@https://github.com"
-          git config --local user.name "github-actions[bot]"
-          git add output/
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Update Drive results" && git push)
+      - name: Commit and push changes
+        uses: stefanzweifel/git-auto-commit-action@v7
+        with:
+          commit_message: "chore: automatically update output.txt"
+          file_pattern: "output.txt"- name: Commit and push results
+        # run: |
+        #   git config --local user.email "github-actions[bot]@https://github.com"
+        #   git config --local user.name "github-actions[bot]"
+        #   git add output/
+        #   git diff --quiet && git diff --staged --quiet || (git commit -m "Update Drive results" && git push)
