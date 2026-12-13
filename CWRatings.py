@@ -125,7 +125,7 @@ def subMakeGauge(cur,prev, title, base, showGauge):
 
     return fig
 
-cwFile ='CW_LOG_PROD.csv' #st.file_uploader("Upload a CSV file", type=["csv"])
+cwFile ='CW_LOG.csv' #st.file_uploader("Upload a CSV file", type=["csv"])
 if os.path.isfile(cwFile):
     df = pd.read_csv(cwFile,encoding='utf-8',sep='|')
     df['date'] = pd.to_datetime(df['date'],errors='coerce')
@@ -248,121 +248,124 @@ if os.path.isfile(cwFile):
     dateRange = st.sidebar.slider('Narrow Puzzle Dates', start_date, end_date, (start_date, end_date),format='ddd MMM D, YYYY',label_visibility='visible')
 
     filt=df[(df['puzzle'].isin(puzzle)) & ((df['date'] >= pd.to_datetime(dateRange[0])) & (df['date'] <= pd.to_datetime(dateRange[1])))]
-    # Filter Dependent Visuals
-    t = filt.pivot_table(index='answer', columns='puzzle', values='rating', aggfunc=['count', 'median'],
-                         margins=True).reset_index()
-    tots=df[df['answer'].isin(t['answer'])].groupby('answer').\
-        agg({'rating':['count','median'],'constructor':'nunique'}).reset_index()
-    tots.columns=[''.join(c) for c in tots.columns]
-    x = st.slider("Top Words Used - Subtle Hints", 1, min(250,len(t)),75, label_visibility='visible')
-    t.columns = [' '.join(c).strip() for c in t.columns]
-    t=t.merge(tots, on='answer' )
-    t['median All'] = t['ratingmedian'].astype(int)
-    t['% All'] = t['count All'] / t['ratingcount']
-    t = t.sort_values('count All', ascending=False)[1:].head(x)
-    cmap = plt.get_cmap(ColorMap)
-    # Custom alternative:
-    # cmap = mcolors.LinearSegmentedColormap.from_list("custom", ["#d73027", "#1a9850"])
-    # 2. Sample 5 evenly spaced points from 0.0 to 1.0 and map to keys 1–5
-    colorScale = list(range(1,6)) # [1, 2, 3, 4, 5]
-    category_colors = {
-        k: mcolors.to_hex(cmap(val))
-        for k, val in zip(colorScale, np.linspace(0, 1, len(colorScale)))
-    }
+    if len(filt)==0:
+        st.error(f"GROK took a break and didn't harvest for  {','.join(set([e.strftime(dtFmt) for e in dateRange]))}")
+    else:
+        # Filter Dependent Visuals
+        t = filt.pivot_table(index='answer', columns='puzzle', values='rating', aggfunc=['count', 'median'],
+                             margins=True).reset_index()
+        tots=df[df['answer'].isin(t['answer'])].groupby('answer').\
+            agg({'rating':['count','median'],'constructor':'nunique'}).reset_index()
+        tots.columns=[''.join(c) for c in tots.columns]
+        x = st.slider("Top Words Used - Subtle Hints", 1, min(250,len(t)),75, label_visibility='visible')
+        t.columns = [' '.join(c).strip() for c in t.columns]
+        t=t.merge(tots, on='answer' )
+        t['median All'] = t['ratingmedian'].astype(int)
+        t['% All'] = t['count All'] / t['ratingcount']
+        t = t.sort_values('count All', ascending=False)[1:].head(x)
+        cmap = plt.get_cmap(ColorMap)
+        # Custom alternative:
+        # cmap = mcolors.LinearSegmentedColormap.from_list("custom", ["#d73027", "#1a9850"])
+        # 2. Sample 5 evenly spaced points from 0.0 to 1.0 and map to keys 1–5
+        colorScale = list(range(1,6)) # [1, 2, 3, 4, 5]
+        category_colors = {
+            k: mcolors.to_hex(cmap(val))
+            for k, val in zip(colorScale, np.linspace(0, 1, len(colorScale)))
+        }
 
-    word_to_freq = dict(zip(t["answer"], t["count All"]))
-    word_to_cat = dict(zip(t["answer"], t["median All"]))
+        word_to_freq = dict(zip(t["answer"], t["count All"]))
+        word_to_cat = dict(zip(t["answer"], t["median All"]))
 
-    wc = WordCloud(width=800, height=400, relative_scaling=0,
-            min_font_size=10, max_font_size=100 # colormap="RdYlGn",
-    ).generate_from_frequencies(word_to_freq)
-    wc.recolor(color_func=category_color_func)
-    st.image(wc.to_array(), use_container_width=True)
-    st.info(f"###### *{x} most used answers for puzzles between "
-            f"{' and '.join([d.strftime(dtFmt) for d in dateRange], )} from {' and '.join(puzzle)}.*"
-            )
+        wc = WordCloud(width=800, height=400, relative_scaling=0,
+                min_font_size=10, max_font_size=100 # colormap="RdYlGn",
+        ).generate_from_frequencies(word_to_freq)
+        wc.recolor(color_func=category_color_func)
+        st.image(wc.to_array(), use_container_width=True)
+        st.info(f"###### *{x} most used answers for puzzles between "
+                f"{' and '.join([d.strftime(dtFmt) for d in dateRange], )} from {' and '.join(puzzle)}.*"
+                )
 
-    with st.expander('Not So Subtle Hints'):
-        bgColor='white'
-        bgColor=ColorMap
-        #t.drop(columns=[c for c in t.columns[1:] if c.find('All') == -1], inplace=True)
-        t=t[['answer','median All','% All','constructornunique']]
-        styled_df = t.head(x).style.format({
-        '% All' : '{:,.0%}',
-        'median All': '{:,.0f}'}).background_gradient(subset=['median All'], cmap=bgColor)
+        with st.expander('Not So Subtle Hints'):
+            bgColor='white'
+            bgColor=ColorMap
+            #t.drop(columns=[c for c in t.columns[1:] if c.find('All') == -1], inplace=True)
+            t=t[['answer','median All','% All','constructornunique']]
+            styled_df = t.head(x).style.format({
+            '% All' : '{:,.0%}',
+            'median All': '{:,.0f}'}).background_gradient(subset=['median All'], cmap=bgColor)
 
-        st.dataframe(styled_df, column_config={
+            st.dataframe(styled_df, column_config={
 
-        "answer":st.column_config.TextColumn("Clue Answer"),
-        "% All":st.column_config.NumberColumn("Frequency"),
-        "median All": st.column_config.NumberColumn("Obscurity"),
-        "constructornunique":st.column_config.NumberColumn("Favored"),
-        }   , use_container_width=True, hide_index=True, height=750)
+            "answer":st.column_config.TextColumn("Clue Answer"),
+            "% All":st.column_config.NumberColumn("Frequency"),
+            "median All": st.column_config.NumberColumn("Obscurity"),
+            "constructornunique":st.column_config.NumberColumn("Favored"),
+            }   , use_container_width=True, hide_index=True, height=750)
 
 
-    foo = f"{filt.iloc[0]['date'].strftime(dtFmt)} Single Day Rage" if filt['date'].nunique() == 1 else 'Trends for the Geeks'
-    with st.expander(foo):
-        if filt['date'].nunique() == 1:
-            t = filt[filt['puzzle'].isin(puzzle)].groupby(['puzzle', 'day', 'date']).agg(
-                {'rating': 'mean'}).reset_index()
-            cols = st.columns(len(t), gap='small')
-            for col, (_, r) in zip(cols, t.iterrows()):
-                with col:
-                    puzz, puzday, prev, curr = r
-                    score = list(levels.keys())[round(curr)]
-                    histAvg = df[df['puzzle'] == puzz]['rating'].mean()
-                    fig = subMakeGauge(curr, curr, puzz, histAvg, True)
-                    fig.update_layout(height=300, margin=dict(t=30, b=10, l=25, r=25))
-                    st.text(score, help=levels[score], text_alignment="center", width="stretch")
-                    st.plotly_chart(fig, width='content', key=r)
-                    if t.loc[0, 'puzzle'].startswith('NY'):
-                        foo = f"https://www.nytimes.com/crosswords/game/daily/{t['date'].dt.strftime('%Y/%m/%d')}"
-                    st.link_button(f"Go to {t.loc[0, 'puzzle']} Puzzle", foo, width='stretch')
-        else:
-            for p in filt['puzzle'].unique():
-                st.write(p)
-                col1, col2 = st.columns(2, gap='small')
-                with col1:
-                    t = filt[filt['puzzle'] == p].groupby(['day', 'clue_type']).agg({'rating': 'mean'}).reset_index()
-                    t["day"] = pd.Categorical(t["day"].str.strip(), categories=day_order, ordered=True)
-                    t=t.sort_values('day')
-                    fig = px.line(
-                        t,
-                        x="day",
-                        y="rating",
-                        color='clue_type',
-                    )
-                    fig.update_layout(
-                        # title="Weekly Frequency of Ratings",
-                        xaxis_title="",
-                        yaxis_title="Obscurity",
-                        showlegend=False,
-                        margin=dict(l=0, r=0, t=0, b=0),
-                        #height=400,
-                        #legend=dict(orientation="h", yanchor="bottom", y=-.5, xanchor="left", x=0),
-                        #legend_title_text="Clue Types"
-                    )
-                    #fig.update_traces(texttemplate='%{x}',textposition="top center" )
-                    st.plotly_chart(fig, width='content', height='content',key=f'li{p}')
-                with col2:
-                    t = filt[filt['puzzle'] == p].groupby(['constructor']).agg(vals=('rating', 'mean')).reset_index()
-                    grpColors = px.colors.qualitative.G10
-                    fig = go.Figure(data=[go.Pie(
-                        labels=t['constructor'],
-                        values=t['vals'],
-                        textinfo='value+percent',
-                        textfont_size=12,
-                        title="",
-                        marker=dict(colors=grpColors),
-                        showlegend=False
-                    )])
-                    fig.update_traces(texttemplate='%{label}<br>%{value:.1} (%{percent:.1%})',textposition='inside', marker={'colors': grpColors})
-                    fig.update_layout(
-                        margin=dict(l=10, r=10, t=0, b=0),
-                        #legend=dict(orientation="h", yanchor="bottom", y=-.5, xanchor="center", x=.5),
+        foo = f"{filt.iloc[0]['date'].strftime(dtFmt)} Single Day Rage" if filt['date'].nunique() == 1 else 'Trends for the Geeks'
+        with st.expander(foo):
+            if filt['date'].nunique() == 1:
+                t = filt[filt['puzzle'].isin(puzzle)].groupby(['puzzle', 'day', 'date']).agg(
+                    {'rating': 'mean'}).reset_index()
+                cols = st.columns(len(t), gap='small')
+                for col, (_, r) in zip(cols, t.iterrows()):
+                    with col:
+                        puzz, puzday, prev, curr = r
+                        score = list(levels.keys())[round(curr)]
+                        histAvg = df[df['puzzle'] == puzz]['rating'].mean()
+                        fig = subMakeGauge(curr, curr, puzz, histAvg, True)
+                        fig.update_layout(height=300, margin=dict(t=30, b=10, l=25, r=25))
+                        st.text(score, help=levels[score], text_alignment="center", width="stretch")
+                        st.plotly_chart(fig, width='content', key=r)
+                        if t.loc[0, 'puzzle'].startswith('NY'):
+                            foo = f"https://www.nytimes.com/crosswords/game/daily/{t['date'].dt.strftime('%Y/%m/%d')}"
+                        st.link_button(f"Go to {t.loc[0, 'puzzle']} Puzzle", foo, width='stretch')
+            else:
+                for p in filt['puzzle'].unique():
+                    st.write(p)
+                    col1, col2 = st.columns(2, gap='small')
+                    with col1:
+                        t = filt[filt['puzzle'] == p].groupby(['day', 'clue_type']).agg({'rating': 'mean'}).reset_index()
+                        t["day"] = pd.Categorical(t["day"].str.strip(), categories=day_order, ordered=True)
+                        t=t.sort_values('day')
+                        fig = px.line(
+                            t,
+                            x="day",
+                            y="rating",
+                            color='clue_type',
+                        )
+                        fig.update_layout(
+                            # title="Weekly Frequency of Ratings",
+                            xaxis_title="",
+                            yaxis_title="Obscurity",
+                            showlegend=False,
+                            margin=dict(l=0, r=0, t=0, b=0),
+                            #height=400,
+                            #legend=dict(orientation="h", yanchor="bottom", y=-.5, xanchor="left", x=0),
+                            #legend_title_text="Clue Types"
+                        )
+                        #fig.update_traces(texttemplate='%{x}',textposition="top center" )
+                        st.plotly_chart(fig, width='content', height='content',key=f'li{p}')
+                    with col2:
+                        t = filt[filt['puzzle'] == p].groupby(['constructor']).agg(vals=('rating', 'mean')).reset_index()
+                        grpColors = px.colors.qualitative.G10
+                        fig = go.Figure(data=[go.Pie(
+                            labels=t['constructor'],
+                            values=t['vals'],
+                            textinfo='value+percent',
+                            textfont_size=12,
+                            title="",
+                            marker=dict(colors=grpColors),
+                            showlegend=False
+                        )])
+                        fig.update_traces(texttemplate='%{label}<br>%{value:.1} (%{percent:.1%})',textposition='inside', marker={'colors': grpColors})
+                        fig.update_layout(
+                            margin=dict(l=10, r=10, t=0, b=0),
+                            #legend=dict(orientation="h", yanchor="bottom", y=-.5, xanchor="center", x=.5),
 
-                    )
-                    st.plotly_chart(fig, width='content', height='content',key=f'pie{p}')
+                        )
+                        st.plotly_chart(fig, width='content', height='content',key=f'pie{p}')
 else:
     st.info(f"👆 {cwFile}  Does Not Exist")
 
