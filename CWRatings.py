@@ -173,14 +173,16 @@ if os.path.isfile(cwFile):
     #get the last 2 days
     dts=df['date'].drop_duplicates().sort_values().to_list()[-2:]
     st.write(f"###### Today's Frustration Level" )
-    t=df[df['date'].isin(dts)].pivot_table(index='puzzle',columns='date',values='rating',aggfunc='mean').reset_index()
+    t=df[df['date'].isin(dts)].pivot_table(index='puzzle',columns='date',values='rating',aggfunc='mean',fill_value=0).reset_index()
     cols = st.columns(len(t), gap='small')
+    st.write(t)
     for col, (_, r) in zip(cols, t.iterrows()):
         with col:
             puzz,prev, curr = r
+            gTitle=puzz if curr==0 else f'{puzz} (No Data Today)'
             score=list(levels.keys())[round(curr)]
             histAvg=df[df['puzzle']==puzz]['rating'].mean()
-            fig=subMakeGauge( curr , prev,puzz, histAvg, True)
+            fig=subMakeGauge( curr , prev,gTitle, histAvg, True)
             fig.update_layout(height=300, margin=dict(t=30, b=10, l=25, r=25))
             if puzz.startswith('NY'):
                 foo=f"https://www.nytimes.com/crosswords/game/daily/{dts[-1].strftime('%Y/%m/%d')}"
