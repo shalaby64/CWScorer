@@ -317,7 +317,7 @@ if os.path.isfile(cwFile):
                         fig = subMakeGauge(curr, curr, puzz, histAvg, True)
                         fig.update_layout(height=300, margin=dict(t=30, b=10, l=25, r=25))
                         st.text(score, help=levels[score], text_alignment="center", width="stretch")
-                        st.plotly_chart(fig, width='content', key=r)
+                        st.plotly_chart(fig, width='content', key=r , config={"displayModeBar": False})
                         if puzz.startswith('NY'):
                             foo = f"https://www.nytimes.com/crosswords/game/daily/{t['date'].dt.strftime('%Y/%m/%d')}"
                         else:
@@ -346,9 +346,9 @@ if os.path.isfile(cwFile):
                             #height=400,
                             #legend=dict(orientation="h", yanchor="bottom", y=-.5, xanchor="left", x=0),
                             #legend_title_text="Clue Types"
-                        )
+                        ) 
                         #fig.update_traces(texttemplate='%{x}',textposition="top center" )
-                        st.plotly_chart(fig, width='content', height='content',key=f'li{p}')
+                        st.plotly_chart(fig, width='content', height='content',key=f'li{p}', config={"displayModeBar": False})
                     with col2:
                         t = filt[filt['puzzle'] == p].groupby(['constructor']).agg(vals=('rating', 'mean')).reset_index()
                         grpColors = px.colors.qualitative.G10
