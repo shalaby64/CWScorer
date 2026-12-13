@@ -193,18 +193,18 @@ else:
         except Exception as e:
             print(f'{f} Error {e}')
 
-            # Commit New Data for any files processed
-        if True in doPuz:
-            if set(dfMain.columns).difference(df.columns) == set():
-                # df.drop(df[df['answer_length'].isna()].index,inplace=True)
-                df.to_csv(mainDB, mode='a', header=False, index=False, encoding='utf-8', sep='|')
-                print(f'Added {len(df)} rows')
-                doPuz = False
-                print(
-                    df.groupby(['date', 'puzzle'], dropna=False).agg(clues=('puzzle', 'count'),
-                                                                     difficulty=('rating', 'mean')))
-            else:
-                print(f'Mismatched Columns,{set(dfMain.columns).difference(df.columns)}')
+    # Commit New Data for any files processed
+    if True in doPuz:
+        if set(dfMain.columns).difference(df.columns) == set():
+            # df.drop(df[df['answer_length'].isna()].index,inplace=True)
+            df.to_csv(mainDB, mode='a', header=False, index=False, encoding='utf-8', sep='|')
+            print(f'Added {len(df)} rows')
+            doPuz = False
+            print(
+                df.groupby(['date', 'puzzle'], dropna=False).agg(clues=('puzzle', 'count'),
+                                                                 difficulty=('rating', 'mean')))
         else:
-            print('No New Date to Add')
-        print(f'Process Completed for {time.strftime(dtFmt)}')
+            print(f'Mismatched Columns,{set(dfMain.columns).difference(df.columns)}')
+    else:
+        print('No New Date to Add')
+    print(f'Process Completed for {time.strftime(dtFmt)}')
