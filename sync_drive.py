@@ -165,7 +165,8 @@ else:
             fh = io.BytesIO()
             buffer.seek(0)
             #Processing The File once read through system specific methods
-            print(f'\nChecking {os.path.basename(f)}', end='\t')
+            print('') #Creates a New Line
+            print(f'Checking {os.path.basename(f)}', end='\t')
             gFile = pd.read_csv(buffer, encoding='utf-8', sep='|')
             if len(gFile) < 50:
                 print(f'{f} is too small with {len(gFile)} rows')
@@ -199,7 +200,7 @@ else:
                         print(f'{puzz}/{pDate} Accounted For', end=',')
         except Exception as e:
             print(f'{f} Error {e}')
-
+    print('')
     # Commit New Data for after passing QA Check
     errChecks = []
     if not errChecks:
@@ -211,7 +212,7 @@ else:
         errChecks.append(['No Empty Columns', len(e) == 0, e])
         # All checks passed means no False tests performed
     if False not in [e[1] for e in errChecks]:
-        #df.to_csv(mainDB, mode='a', header=False, index=False, encoding='utf-8', sep='|')
+        df.to_csv(mainDB, mode='a', header=False, index=False, encoding='utf-8', sep='|')
         print(f'Added {len(df)} rows')
         errChecks.append(['Redo after adding rows', False, len(df)])
         print(df.groupby(['date', 'puzzle'], dropna=False).agg(clues=('puzzle', 'count'), obscurity=('rating', 'mean')))
