@@ -30,6 +30,11 @@ st.markdown(
         }
         [data-testid="stMetricLabel"],
         [data-testid="stMetricValue"],
+        [data-testid="stMetricDelta"] {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
         [data-testid="stMetricDelta"] > div {
             justify-content: center;
         }
