@@ -358,9 +358,9 @@ if os.path.isfile(cwFile):
                         puzz, puzday, prev, curr = r
                         score = list(levels.keys())[round(curr)]
                         histAvg = df[df['puzzle'] == puzz]['rating'].mean()
-                        fig = subMakeGauge(curr, curr, puzz, histAvg, True)
+                        fig = subMakeGauge(curr, curr, puzz, histAvg, bool(curr))
                         fig.update_layout(height=300, margin=dict(t=30, b=10, l=25, r=25))
-                        st.text(score, help=levels[score], text_alignment="center", width="stretch")
+                        st.text(f'Kinda {score}', help=levels[score], text_alignment="center", width="stretch")
                         st.plotly_chart(fig, width='content', key=r , config=plConfig)
                         if puzz.startswith('NY'):
                             foo = f"https://www.nytimes.com/crosswords/game/daily/{t['date'].dt.strftime('%Y/%m/%d')}"
