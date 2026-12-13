@@ -172,7 +172,7 @@ if os.path.isfile(cwFile):
             legend=dict(orientation="h", yanchor="bottom", y=-1, xanchor="center", x=.5),
             legend_title_text="Puzzle Curator"
         )
-        st.plotly_chart(fig, width='content', height='content')
+        st.plotly_chart(fig, width='content', height='content', config={"displayModeBar": False))
     with c2:
         t = df.groupby(['clue_type', 'puzzle']).agg(cnts=('clue_ref', 'count')).reset_index()
         t['value'] = (t['cnts'] / t['cnts'].sum()) * 100
@@ -198,8 +198,8 @@ if os.path.isfile(cwFile):
             legend_title_text="Puzzle Curator"
         )
         fig.update_xaxes(categoryorder="total descending")
-        st.plotly_chart(fig, width='content', height='content')
-
+        st.plotly_chart(fig, width='content', height='content',config={"displayModeBar": False})
+        
     #Build The Side Bar
     t = df.pivot_table(index='puzzle', columns='rating', values='clue_ref', aggfunc='count',fill_value=0)
     #turn the values to percent prio to indexing
