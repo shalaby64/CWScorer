@@ -257,10 +257,11 @@ if os.path.isfile(cwFile):
     curr=t.iloc[-1]['cum']
     prev= t.iloc[-2]['cum']
 
-    with st.sidebar.container(border=False, key="no_expand_chart"):
+    with st.sidebar.container(border=False):
         #fig=subMakeGauge(curr,prev,f"GROK harvesting thru {t.index[-1].strftime(dtFmt)}",0,False)
         #fig.update_layout(margin=dict(l=0, r=0, t=15, b=0))
         #st.plotly_chart(fig,height=100,width='content', config=plConfig)
+        curr=f'{(curr-prev)/prev:,.0f}'
         delta= f'{(curr-prev)/prev:.2%}' 
         st.metric(f"GROK harvesting thru {t.index[-1].strftime(dtFmt)}",curr, delta, width='stretch' ,height='content' )
         st.table( styled_df, hide_index=True )
