@@ -148,7 +148,7 @@ if os.path.isfile(cwFile):
                 foo="https://play.usatoday.com/crossword"
             with st.container(key=r,border=True):
                 st.text(score, help=levels[score], text_alignment="center", width="stretch")
-                st.plotly_chart(fig, width='content')
+                st.plotly_chart(fig, width='content', config={"displayModeBar": False})
                 st.link_button(f"Go to {puzz} Puzzle", foo,width ='stretch' )
     c1, c2 = st.columns(2, gap='small', border=True)
     with c1:
@@ -222,7 +222,7 @@ if os.path.isfile(cwFile):
     with st.sidebar.container(border=False):
         fig=subMakeGauge(curr,prev,f"GROK harvesting thru {t.index[-1].strftime(dtFmt)}",0,False)
         fig.update_layout(margin=dict(l=0, r=0, t=15, b=0))
-        st.plotly_chart(fig,height=100,width='content')
+        st.plotly_chart(fig,height=100,width='content', config={"displayModeBar": False})
         #st.metric(f'*Clues Harvested*',curr, prev, width='stretch' ,height='content' )
         st.table( styled_df, hide_index=True )
 
@@ -366,8 +366,8 @@ if os.path.isfile(cwFile):
                             margin=dict(l=10, r=10, t=0, b=0),
                             #legend=dict(orientation="h", yanchor="bottom", y=-.5, xanchor="center", x=.5),
 
-                        )
-                        st.plotly_chart(fig, width='content', height='content',key=f'pie{p}')
+                        ) 
+                        st.plotly_chart(fig, width='content', height='content',key=f'pie{p}', config={"displayModeBar": False})
 else:
     st.info(f"👆 {cwFile}  Does Not Exist")
 
