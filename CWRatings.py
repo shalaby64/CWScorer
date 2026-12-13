@@ -41,7 +41,7 @@ st.set_page_config(
 #Globals
 #Potly icon bars
 plConfig = {
-    "displaylogo": True,  # Removes the Plotly logo
+    "displaylogo": False,  # Removes the Plotly logo
     "modeBarButtonsToRemove": [
         "zoom2d",
         "pan2d",
@@ -50,7 +50,7 @@ plConfig = {
         "zoomIn2d",
         "zoomOut2d",
         "autoScale2d",
-        "resetScale2d",
+        #"resetScale2d",
     ],
 }
 levels={
