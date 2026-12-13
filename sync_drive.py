@@ -167,7 +167,7 @@ else:
             buffer.seek(0)
             #Processing The File once read through system specific methods
             print(f'\nChecking {os.path.basename(f)}', end='\t')
-            gFile = pd.read_csv(f, encoding='utf-8', sep='|')
+            gFile = pd.read_csv(buffer, encoding='utf-8', sep='|')
             if len(gFile) < 50:
                 print(f'{f} is too small with {len(gFile)} rows')
             else:
