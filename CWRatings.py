@@ -28,12 +28,17 @@ st.markdown(
             align-items: center;
             text-align: center;
         }
-        [data-testid="stMetricLabel"] {
-            justify-content: center;
-        }
+        [data-testid="stMetricLabel"],
+        [data-testid="stMetricValue"],
         [data-testid="stMetricDelta"] {
+            width: 100%;
+            display: flex;
             justify-content: center;
         }
+        [data-testid="stMetricDelta"] > div {
+            justify-content: center;
+        }
+
     </style>
     """,
     unsafe_allow_html=True,
