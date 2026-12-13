@@ -22,6 +22,18 @@ st.markdown(
           .stAppViewContainer {
               zoom: 1;
           }
+        [data-testid="stMetric"] {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        [data-testid="stMetricLabel"] {
+            justify-content: center;
+        }
+        [data-testid="stMetricDelta"] {
+            justify-content: center;
+        }
     </style>
     """,
     unsafe_allow_html=True,
