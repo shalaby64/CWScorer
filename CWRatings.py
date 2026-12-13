@@ -172,7 +172,7 @@ if os.path.isfile(cwFile):
             legend=dict(orientation="h", yanchor="bottom", y=-1, xanchor="center", x=.5),
             legend_title_text="Puzzle Curator"
         )
-        st.plotly_chart(fig, width='content', height='content', config={"displayModeBar": False))
+        st.plotly_chart(fig, width='content', height='content', config={"displayModeBar": False})
     with c2:
         t = df.groupby(['clue_type', 'puzzle']).agg(cnts=('clue_ref', 'count')).reset_index()
         t['value'] = (t['cnts'] / t['cnts'].sum()) * 100
