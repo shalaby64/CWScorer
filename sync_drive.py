@@ -170,15 +170,15 @@ else:
             if len(t) < 50:
                 print(f'{f} is too small with {len(t)} rows')
             else:
-                t.drop(t[t['clue_ref'].str.upper() == 'TOTAL'].index, inplace=True)
-                t.dropna(subset=['date', 'direction', 'clue_ref'], inplace=True)
+                t=t.drop(t[t['clue_ref'].str.upper() == 'TOTAL'].index )
+                t=t.dropna(subset=['date', 'direction', 'clue_ref'] )
                 t.columns = ['puzzle' if c.startswith('puzzle') else c for c in t.columns]
                 puzDate = pd.to_datetime(t['date'].max())
                 if puzDate not in pd.to_datetime(dfMain['date']).drop_duplicates().to_list():
                     t['Source'] = os.path.basename(f)
                     e = [c for c in t.columns if c.find('author') > -1][0]
-                    t.rename(columns={'distance_rating_1to5': 'rating', 'clue text': 'clue_text', e: 'authors',
-                                      'clue_type': 'clue_type_raw'}, inplace=True)
+                    t=t.rename(columns={'distance_rating_1to5': 'rating', 'clue text': 'clue_text', e: 'authors',
+                                      'clue_type': 'clue_type_raw'})
                     t['clue_type'] = t['clue_type_raw'].str.strip().str.lower().map(CLUE_TYPE_MAP).fillna('Other')
                     t[['constructor', 'editor']] = [subParseCredits(item) for item in t['authors']]
                     t['day'] = pd.to_datetime(t['date']).dt.day_name()
