@@ -318,9 +318,11 @@ if os.path.isfile(cwFile):
                         fig.update_layout(height=300, margin=dict(t=30, b=10, l=25, r=25))
                         st.text(score, help=levels[score], text_alignment="center", width="stretch")
                         st.plotly_chart(fig, width='content', key=r)
-                        if t.loc[0, 'puzzle'].startswith('NY'):
+                        if puzz.startswith('NY'):
                             foo = f"https://www.nytimes.com/crosswords/game/daily/{t['date'].dt.strftime('%Y/%m/%d')}"
-                        st.link_button(f"Go to {t.loc[0, 'puzzle']} Puzzle", foo, width='stretch')
+                        else:
+                            foo="https://play.usatoday.com/crossword"
+                        st.link_button(f"Go to {puzz} Puzzle", foo, width='stretch')
             else:
                 for p in filt['puzzle'].unique():
                     st.write(p)
