@@ -179,10 +179,13 @@ if os.path.isfile(cwFile):
     for col, (_, r) in zip(cols, t.iterrows()):
         with col:
             puzz,prev, curr = r
-            gTitle=puzz if curr==0 else f'{puzz} (No Data Today)'
+            err='' if curr==0 else f'{puzz} (No Data Today)'
             score=list(levels.keys())[round(curr)]
             histAvg=df[df['puzzle']==puzz]['rating'].mean()
-            fig=subMakeGauge( curr , prev,gTitle, histAvg, True)
+            if err!='':
+                fig=subMakeGauge( curr , prev,puzz, histAvg, True)
+            else:
+                fig = subMakeGauge(curr, prev, err, histAvg, False)
             fig.update_layout(height=300, margin=dict(t=30, b=10, l=25, r=25))
             if puzz.startswith('NY'):
                 foo=f"https://www.nytimes.com/crosswords/game/daily/{dts[-1].strftime('%Y/%m/%d')}"
