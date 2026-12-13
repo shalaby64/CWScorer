@@ -264,7 +264,7 @@ if os.path.isfile(cwFile):
         #fig.update_layout(margin=dict(l=0, r=0, t=15, b=0))
         #st.plotly_chart(fig,height=100,width='content', config=plConfig)
 
-        delta= f'{((curr-prev)/prev):.2%}' 
+        delta= f'{((curr-prev)/prev):.0%}' 
         curr=f'{curr:,.0f}'
         st.metric(f"GROK harvesting thru {t.index[-1].strftime(dtFmt)}",curr, delta, width='stretch' ,height='content' )
         st.table( styled_df, hide_index=True )
