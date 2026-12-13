@@ -249,7 +249,8 @@ if os.path.isfile(cwFile):
         #fig=subMakeGauge(curr,prev,f"GROK harvesting thru {t.index[-1].strftime(dtFmt)}",0,False)
         #fig.update_layout(margin=dict(l=0, r=0, t=15, b=0))
         #st.plotly_chart(fig,height=100,width='content', config=plConfig)
-        st.metric(f"GROK harvesting thru {t.index[-1].strftime(dtFmt)}",curr, prev, width='stretch' ,height='content' )
+        delta= f'{(curr-prev)/prev:.2%}' 
+        st.metric(f"GROK harvesting thru {t.index[-1].strftime(dtFmt)}",curr, delta, width='stretch' ,height='content' )
         st.table( styled_df, hide_index=True )
 
         with st.sidebar.popover(f'**Show Obscurity levels**',width='stretch'):
