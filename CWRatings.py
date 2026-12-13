@@ -22,6 +22,11 @@ st.markdown(
           .stAppViewContainer {
               zoom: 1;
           }
+        button[title="View fullscreen"],
+            [data-testid="stElementToolbar"] button[aria-label="Fullscreen"],
+            [data-testid="stElementToolbar"] {
+            display: none !important;
+            }
      </style>
     """,
     unsafe_allow_html=True,
