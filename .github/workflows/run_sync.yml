@@ -33,7 +33,7 @@ jobs:
       - name: Commit and push changes
         uses: stefanzweifel/git-auto-commit-action@v7
         with:
-          commit_message: "chore: automatically update output.txt"
+          commit_message: "chore: successfull script completion CW_LOG.csv"
           file_pattern: "CW_LOG.csv"
       #- name: Commit and push results
         # run: |
