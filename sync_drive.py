@@ -202,6 +202,7 @@ else:
             print(f'{f} Error {e}')
     print('')
     # Commit New Data for after passing QA Check
+    df = df.drop_duplicates()
     errChecks = []
     if not errChecks:
         e = doPuz
