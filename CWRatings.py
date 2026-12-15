@@ -292,6 +292,7 @@ if os.path.isfile(cwFile):
     dateRange = st.sidebar.slider('Narrow Puzzle Dates', start_date, end_date, (start_date, end_date),format='ddd MMM D, YYYY',label_visibility='visible')
 
     filt=df[(df['puzzle'].isin(puzzle)) & ((df['date'] >= pd.to_datetime(dateRange[0])) & (df['date'] <= pd.to_datetime(dateRange[1])))]
+    filt=filt.drop_duplicates()
     if len(filt)==0:
         st.error(f"GROK took a break and didn't harvest for  {','.join(set([e.strftime(dtFmt) for e in dateRange]))}")
     else:
@@ -320,11 +321,11 @@ if os.path.isfile(cwFile):
         word_to_freq = dict(zip(t["answer"], t["count All"]))
         word_to_cat = dict(zip(t["answer"], t["median All"]))
 
-        wc = WordCloud(width=800, height=400, relative_scaling=0,
-                min_font_size=10, max_font_size=100 # colormap="RdYlGn",
+        wc = WordCloud(width=400, height=400, relative_scaling=0,
+                min_font_size=24, max_font_size=100 # colormap="RdYlGn",
         ).generate_from_frequencies(word_to_freq)
         wc.recolor(color_func=category_color_func)
-        st.image(wc.to_array(), use_container_width=True)
+        st.image(wc.to_array(), width='stretch')
         st.info(f"###### *{x} most used answers for puzzles between "
                 f"{' and '.join([d.strftime(dtFmt) for d in dateRange], )} from {' and '.join(puzzle)}.*"
                 )
@@ -344,7 +345,7 @@ if os.path.isfile(cwFile):
             "% All":st.column_config.NumberColumn("Frequency"),
             "median All": st.column_config.NumberColumn("Obscurity"),
             "constructornunique":st.column_config.NumberColumn("Favored"),
-            }   , use_container_width=True, hide_index=True, height=750)
+            }   , width='stretch', hide_index=True, height=750)
 
 
         foo = f"{filt.iloc[0]['date'].strftime(dtFmt)} Single Day Rage" if filt['date'].nunique() == 1 else 'Trends for the Geeks'
