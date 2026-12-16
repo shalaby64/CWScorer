@@ -209,7 +209,7 @@ else:
         errChecks.append(['New Data Detected', doPuz != [], ','.join(doPuz)])
         e = set(dfMain.columns).difference(df.columns)
         errChecks.append(['Columns Match', e == set(), e])
-        e = df.columns[df.isna().any()]
+        e = df.columns[df.isna().any()].difference(['title'])
         errChecks.append(['No Empty Columns', len(e) == 0, e])
         # All checks passed means no False tests performed
     if False not in [e[1] for e in errChecks]:
