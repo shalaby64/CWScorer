@@ -282,15 +282,25 @@ if os.path.isfile(cwFile):
             ]).set_properties(subset=['Level'], **{'number-align': 'center'})
             st.table(styled_df, width='content')
 
-    st.sidebar.write("Filter By:")
-    puzzle = st.sidebar.multiselect("Select Curator", df['puzzle'].unique(), default=df['puzzle'].unique() )
-    if puzzle==[]:
-        puzzle=df['puzzle'].unique()
+    with st.sidebar.container(border=True):
+        st.write("Scope By")
+        puzzle = st.multiselect("Curator", df['puzzle'].unique(), default=df['puzzle'].unique() )
+        if puzzle==[]:
+            puzzle=df['puzzle'].unique()
+        start_date = df['date'].min().to_pydatetime()
+        end_date = df['date'].max().to_pydatetime()
+        if st.radio('Date',['Range','Day'],index=0,horizontal=True)=='Range':
+            dateRange = st.slider('Select Span', start_date, end_date, (start_date, end_date),format='ddd MMM D, YYYY',label_visibility='visible')
+        else:
+            dateRange = st.date_input(
+                    "",
+                    value=end_date,
+                    min_value=start_date,
+                    max_value=end_date,
+                format='MM/DD/YYYY',)
+            dateRange=[dateRange,dateRange]
 
-    start_date = df['date'].min().to_pydatetime()
-    end_date = df['date'].max().to_pydatetime()
-    dateRange = st.sidebar.slider('Narrow Puzzle Dates', start_date, end_date, (start_date, end_date),format='ddd MMM D, YYYY',label_visibility='visible')
-
+    #Filter Selection
     filt=df[(df['puzzle'].isin(puzzle)) & ((df['date'] >= pd.to_datetime(dateRange[0])) & (df['date'] <= pd.to_datetime(dateRange[1])))]
     filt=filt.drop_duplicates()
     if len(filt)==0:
