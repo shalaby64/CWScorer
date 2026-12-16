@@ -1,0 +1,74 @@
+name: Sync Google Drive to GitHub
+
+on:
+  schedule:
+    - cron: '30 11 * * *' # 7:30 AM EDT
+    - cron: '30 12 * * *' # 7:30 AM EST
+  workflow_dispatch:   # Allows manual triggers from the Actions tab
+
+permissions:
+  contents: write      # Required to push commits back to the repo
+
+jobs:
+  schedule_guard:
+    runs-on: ubuntu-latest
+    outputs:
+      run_sync: ${{ steps.check.outputs.run_sync }}
+    steps:
+      - id: check
+        env:
+          SCHEDULE_CRON: ${{ github.event.schedule }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "schedule" ]]; then
+            case "$SCHEDULE_CRON" in
+              '30 11 * * *') expected_timezone=EDT ;;
+              '30 12 * * *') expected_timezone=EST ;;
+              *)
+                echo "Unexpected schedule: $SCHEDULE_CRON" >&2
+                exit 1
+                ;;
+            esac
+
+            current_timezone="$(TZ=America/New_York date +%Z)"
+            if [[ "$current_timezone" != "$expected_timezone" ]]; then
+              echo "run_sync=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+
+          echo "run_sync=true" >> "$GITHUB_OUTPUT"
+
+  sync:
+    needs: schedule_guard
+    if: needs.schedule_guard.outputs.run_sync == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install google-api-python-client google-auth pandas
+
+      - name: Run Python script
+        env:
+          GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
+          GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
+          GDRIVE_IN_FOLDER: ${{ secrets.GDRIVE_IN_FOLDER }}
+        run: python sync_drive.py
+
+      - name: Commit and push changes
+        uses: stefanzweifel/git-auto-commit-action@v7
+        with:
+          commit_message: "chore: successfull script completion CW_LOG.csv"
+          file_pattern: "CW_LOG.csv"
+      #- name: Commit and push results
+        # run: |
+        #   git config --local user.email "github-actions[bot]@https://github.com"
+        #   git config --local user.name "github-actions[bot]"
+        #   git add output/
+        #   git diff --quiet && git diff --staged --quiet || (git commit -m "Update Drive results" && git push)
