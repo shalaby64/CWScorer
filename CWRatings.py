@@ -46,7 +46,7 @@ st.html(
             width: 100%;
             display: flex;
             justify-content: center;
-        }
+    
 
     </style>
     """
@@ -312,12 +312,14 @@ if os.path.isfile(cwFile):
         tots=df[df['answer'].isin(t['answer'])].groupby('answer').\
             agg({'rating':['count','median'],'constructor':'nunique'}).reset_index()
         tots.columns=[''.join(c) for c in tots.columns]
-        x = st.slider("Top Words Used - Subtle Hints", 1, min(250,len(t)),75, label_visibility='visible')
+        x = st.slider("Subtle Hints", 1, min(250,len(t[:-1])),75
+            if len(set(dateRange))>1 else len(t[:-1]) ,
+                      label_visibility='visible')
         t.columns = [' '.join(c).strip() for c in t.columns]
         t=t.merge(tots, on='answer' )
         t['median All'] = t['ratingmedian'].astype(int)
         t['% All'] = t['count All'] / t['ratingcount']
-        t = t.sort_values('count All', ascending=False)[1:].head(x)
+        t = t[1:x] #t.sort_values('count All', ascending=False)[1:x]
         cmap = plt.get_cmap(ColorMap)
         # Custom alternative:
         # cmap = mcolors.LinearSegmentedColormap.from_list("custom", ["#d73027", "#1a9850"])
@@ -331,15 +333,17 @@ if os.path.isfile(cwFile):
         word_to_freq = dict(zip(t["answer"], t["count All"]))
         word_to_cat = dict(zip(t["answer"], t["median All"]))
 
+        fontSize=12
         wc = WordCloud(width=400, height=400, relative_scaling=0,
-                min_font_size=24, max_font_size=100 # colormap="RdYlGn",
+                min_font_size=fontSize, max_font_size=fontSize*3 # colormap="RdYlGn",
         ).generate_from_frequencies(word_to_freq)
+
         wc.recolor(color_func=category_color_func)
         st.image(wc.to_array(), width='stretch')
         st.info(f"###### *{x} most used answers for puzzles between "
                 f"{' and '.join([d.strftime(dtFmt) for d in dateRange], )} from {' and '.join(puzzle)}.*"
                 )
-
+        
         with st.expander('Not So Subtle Hints'):
             bgColor='white'
             bgColor=ColorMap
@@ -356,7 +360,6 @@ if os.path.isfile(cwFile):
             "median All": st.column_config.NumberColumn("Obscurity"),
             "constructornunique":st.column_config.NumberColumn("Favored"),
             }   , width='stretch', hide_index=True, height=750)
-
 
         foo = f"{filt.iloc[0]['date'].strftime(dtFmt)} Single Day Rage" if filt['date'].nunique() == 1 else 'Trends for the Geeks'
         with st.expander(foo):
