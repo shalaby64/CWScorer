@@ -334,7 +334,7 @@ if os.path.isfile(cwFile):
         word_to_cat = dict(zip(t["answer"], t["median All"]))
 
         fontSize=12
-        wc = WordCloud(width=400, height=400, relative_scaling=0,
+        wc = WordCloud(width=400, height=600, relative_scaling=0,
                 min_font_size=fontSize, max_font_size=fontSize*3 # colormap="RdYlGn",
         ).generate_from_frequencies(word_to_freq)
 
