@@ -174,8 +174,8 @@ if os.path.isfile(cwFile):
     #get the last 2 days
     dts=df['date'].drop_duplicates().sort_values().to_list()[-2:]
     st.write(f"###### Today's Frustration Level" )
-    t=  df[df['date'].isin(dts)].pivot_table(index=['puzzle','title'],columns='date',
-             values=['rating','title,aggfunc=['mean','last'],fill_value=0).reset_index()
+    t=  df[df['date'].isin(dts)].pivot_table(index='puzzle',columns='date',
+             values=['rating','title',aggfunc=['mean','last'],fill_value=0).reset_index()
     cols = st.columns(len(t), gap='small')
     for col, (_, r) in zip(cols, t.iterrows()):
         with col:
