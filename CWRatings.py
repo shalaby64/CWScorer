@@ -185,7 +185,7 @@ if os.path.isfile(cwFile):
             fig=subMakeGauge( curr , prev,title, histAvg, bool(curr))
             fig.update_layout(height=300, margin=dict(t=30, b=10, l=25, r=25))
             if puzz.startswith('NY'):
-                foo=f"https://www.nytimes.com/crosswords/game/daily/{dts[-1].strftime('%Y/%m/%d')}"r)
+                foo=f"https://www.nytimes.com/crosswords/game/daily/{dts[-1].strftime('%Y/%m/%d')}"
             else:
                 foo="https://play.usatoday.com/crossword"
             with st.container(key=r,border=True):
