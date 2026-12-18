@@ -187,10 +187,10 @@ if os.path.isfile(cwFile):
     for col, (_, r) in zip(cols, t.iterrows()):
         with col:
             #st.write(r)
-            puzz,prev, curr,t1,t2 = r
+            puzz,prev, curr,x,title = r
             score=list(levels.keys())[round(curr)]
             histAvg=df[df['puzzle']==puzz]['rating'].mean()
-            fig=subMakeGauge( curr , prev,puzz, histAvg, bool(curr))
+            fig=subMakeGauge( curr , prev,title, histAvg, bool(curr))
             fig.update_layout(height=300, margin=dict(t=30, b=10, l=25, r=25))
             if puzz.startswith('NY'):
                 foo=f"https://www.nytimes.com/crosswords/game/daily/{dts[-1].strftime('%Y/%m/%d')}"
