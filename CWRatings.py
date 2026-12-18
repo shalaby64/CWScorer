@@ -177,7 +177,7 @@ if os.path.isfile(cwFile):
     
     debug=True
     if debug:
-        st.expander(f'Debug Mode: {debug}', expanded=False):
+        with st.expander(f'Debug Mode: {debug}', expanded=False):
     			t=  df[df['date'].isin(dts)].pivot_table(index='puzzle',columns='date',
              values='rating',aggfunc={'rating':'mean'},fill_value=0).reset_index()
     		st.write(t)
