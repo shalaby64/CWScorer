@@ -175,15 +175,15 @@ if os.path.isfile(cwFile):
     dts=df['date'].drop_duplicates().sort_values().to_list()[-2:]
     st.write(f"###### Today's Frustration Level" )
     t=  df[df['date'].isin(dts)].pivot_table(index='puzzle',columns='date',
-             values=['rating','title'],aggfunc={'rating':'mean','title':'last'},fill_value=0).reset_index()
+             values='rating',aggfunc={'rating':'mean'},fill_value=0).reset_index()
     cols = st.columns(len(t), gap='small')
     for col, (_, r) in zip(cols, t.iterrows()):
         with col:
-            st.write(r)
-            puzz,title,prev, curr = r
+            #st.write(r)
+            puzz,prev, curr = r
             score=list(levels.keys())[round(curr)]
             histAvg=df[df['puzzle']==puzz]['rating'].mean()
-            fig=subMakeGauge( curr , prev,title, histAvg, bool(curr))
+            fig=subMakeGauge( curr , prev,puzz, histAvg, bool(curr))
             fig.update_layout(height=300, margin=dict(t=30, b=10, l=25, r=25))
             if puzz.startswith('NY'):
                 foo=f"https://www.nytimes.com/crosswords/game/daily/{dts[-1].strftime('%Y/%m/%d')}"
