@@ -178,13 +178,11 @@ if os.path.isfile(cwFile):
     debug=True
     if debug:
         with st.expander(f'Debug Mode: {debug}', expanded=False):
-    			t=  df[df['date'].isin(dts)].pivot_table(index='puzzle',columns='date',
-             values='rating',aggfunc={'rating':'mean'},fill_value=0).reset_index()
-    		st.write(t)
-    		t=  df[df['date'].isin(dts)].pivot_table(index='puzzle',columns='date',
+    			t=df[df['date'].isin(dts)].pivot_table(index='puzzle',columns='date',
+             	values='rating',aggfunc={'rating':'mean'},fill_value=0).reset_index()
+    			st.write(t)
+    	t= df[df['date'].isin(dts)].pivot_table(index='puzzle',columns='date',
              values=['rating','title'],aggfunc={'rating':'mean','title':'last'},fill_value=0).reset_index()
-    		st.write(t)
-    		st.divider()
     cols = st.columns(len(t), gap='small')
     for col, (_, r) in zip(cols, t.iterrows()):
         with col:
