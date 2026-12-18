@@ -175,7 +175,7 @@ if os.path.isfile(cwFile):
     dts=df['date'].drop_duplicates().sort_values().to_list()[-2:]
     st.write(f"###### Today's Frustration Level" )
     
-    debug=True
+    debug=False
     if debug:
         with st.expander(f'Debug Mode: {debug}', expanded=False):
             t=df[df['date'].isin(dts)].pivot_table(index='puzzle',columns='date',values='rating',
