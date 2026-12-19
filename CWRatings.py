@@ -93,6 +93,7 @@ dtFmt='%a %b %-d %Y'
 ColorMap="RdYlGn_r"
 discreteColorMap={"NY Times": "#1f77b4", "USA Today": "#ff7f0e"}
 #Functions
+
 def category_color_func(word, **kwargs):
     category = word_to_cat.get(word)
     return category_colors.get(category)
@@ -261,7 +262,7 @@ if os.path.isfile(cwFile):
         "Obscurity": "{:,.0f}",
         "NY Times": "{:,.0%}",
         'USA Today': "{:,.0%}",
-    }).background_gradient(subset=["NY Times", 'USA Today'], cmap=ColorMap)\
+    }).background_gradient(subset=["NY Times", 'USA Today'], cmap='RdYlGn_r')\
         .set_properties(subset=['Obscurity'], **{'text-align': 'center'})
 
     t=df.groupby(['date']).agg({'clue_ref':'count'}).sort_values('date')
