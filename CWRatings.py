@@ -262,7 +262,7 @@ if os.path.isfile(cwFile):
         "Obscurity": "{:,.0f}",
         "NY Times": "{:,.0%}",
         'USA Today': "{:,.0%}",
-    }).background_gradient(subset=["NY Times", 'USA Today'], cmap='RdYlGn_r')\
+    }).background_gradient(subset=["NY Times", 'USA Today'], cmap='RdYlGn')\
         .set_properties(subset=['Obscurity'], **{'text-align': 'center'})
 
     t=df.groupby(['date']).agg({'clue_ref':'count'}).sort_values('date')
