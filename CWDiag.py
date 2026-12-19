@@ -10,32 +10,45 @@ import os
 st.set_page_config(page_title="Raw Data Diagnosing", layout="wide")
 st.subheader("📊 Interactive Mining")
 @st.cache_data
-def load_data():
-    cwFile = 'CW_LOG.csv'  # st.file_uploader("Upload a CSV file", type=["csv"])
-    if os.path.isfile(cwFile):
-        df = pd.read_csv(cwFile, encoding='utf-8', sep='|')
-        df['date'] = pd.to_datetime(df['date'], errors='coerce')
-    return df
+def load_data(f):
+    inDF = pd.read_csv(f, encoding='utf-8', sep='|')
+    return inDF
 
-dfMain = load_data()
+with os.scandir('.') as entries:
+    files = [entry.name for entry in entries if entry.is_file()]
+    files=[f for f in files if f.find('.csv')>0]
 
+c1,c2 = st.columns(2,gap='small',vertical_alignment='top')
+with c1:
+    f=st.radio('Select Files',files,index=0)
+    dfMain = load_data(f)
+    fname=os.path.abspath(f)
+with c2:
+    uploaded_file = st.file_uploader("Choose a Flat File", type=["csv",'xlsx','txt'])
+    if uploaded_file is not None:
+        dfMain = load_data(uploaded_file)
+        fname=os.path.abspath(uploaded_file.file_id)
+st.info(f"using {fname}")
 #Primary Row Filters
 c1,c2 = st.columns(2,gap='small',vertical_alignment='top')
 with c1:
-    st.write('Row Filters')
-    start_date = dfMain['date'].min().to_pydatetime()
-    end_date = dfMain['date'].max().to_pydatetime()
-    if st.radio('Select Date Span', ['Range', 'Day'], index=0, horizontal=True) == 'Range':
-        dateRange = st.slider('Select Span', start_date, end_date, (start_date, end_date), format='ddd MMM D, YYYY',
-                              label_visibility='visible')
-    else:
-        dateRange = st.date_input(
-            "Select Single Day",
-            value=end_date,
-            min_value=start_date,
-            max_value=end_date,
-            format='MM/DD/YYYY', )
-        dateRange = [dateRange, dateRange]
+    if 'date' in dfMain.columns:
+        dfMain['date'] = pd.to_datetime(dfMain['date'], errors='coerce')
+        st.write('Row Filters')
+        start_date = dfMain['date'].min().to_pydatetime()
+        end_date = dfMain['date'].max().to_pydatetime()
+        if start_date < end_date:
+            if st.radio('Select Date Span', ['Range', 'Day'], index=0, horizontal=True) == 'Range':
+                dateRange = st.slider('Select Span', start_date, end_date, (start_date, end_date), format='ddd MMM D, YYYY',
+                                      label_visibility='visible')
+        else:
+            dateRange = st.date_input(
+                "Select Single Day",
+                value=end_date,
+                min_value=start_date,
+                max_value=end_date,
+                format='MM/DD/YYYY', )
+            dateRange = [dateRange, dateRange]
 with c2:
     st.write('Column Filters')
     ignoreCols=['rated_by','clue_ref','direction','answer_length','clue_text','editor','day','source_page','authors']
