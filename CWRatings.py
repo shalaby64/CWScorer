@@ -346,7 +346,7 @@ if os.path.isfile(cwFile):
 
         fontSize=12
         wc = WordCloud(width=400, height=600, relative_scaling=0,
-                min_font_size=fontSize, max_font_size=fontSize*3 # colormap="RdYlGn",
+                min_font_size=fontSize, max_font_size=fontSize*3 # colormap="Greys",
         ).generate_from_frequencies(word_to_freq)
 
         wc.recolor(color_func=category_color_func)
