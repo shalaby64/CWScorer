@@ -37,25 +37,18 @@ with c1:
         st.write('Row Filters')
         start_date = dfMain['date'].min().to_pydatetime()
         end_date = dfMain['date'].max().to_pydatetime()
-        if start_date < end_date:
-            if st.radio('Select Date Span', ['Range', 'Day'], index=0, horizontal=True) == 'Range':
-                dateRange = st.slider('Select Span', start_date, end_date, (start_date, end_date), format='ddd MMM D, YYYY',
-                                      label_visibility='visible')
-        else:
-            dateRange = st.date_input(
-                "Select Single Day",
-                value=end_date,
-                min_value=start_date,
-                max_value=end_date,
-                format='MM/DD/YYYY', )
-            dateRange = [dateRange, dateRange]
+        if start_date == end_date:
+            start_date=start_date-pd.Timedelta(days=1)
+        dateRange = st.slider('Select Span', start_date, end_date, (start_date, end_date), format='ddd MMM D, YYYY',label_visibility='visible')
+        df = dfMain[(dfMain['date'] >= pd.to_datetime(dateRange[0])) & (dfMain['date'] <= pd.to_datetime(dateRange[1]))]
+
 with c2:
     st.write('Column Filters')
     ignoreCols=['rated_by','clue_ref','direction','answer_length','clue_text','editor','day','source_page','authors']
     colsToShow=st.multiselect('Select Columns To Show',dfMain.columns,default=[c for c in dfMain.columns if c not in ignoreCols])
 
 # Filter Selection
-df = dfMain[(dfMain['date'] >= pd.to_datetime(dateRange[0])) & (dfMain['date'] <= pd.to_datetime(dateRange[1]))]
+df=dfMain.copy()
 df=df[colsToShow]
 
 with st.expander(f"Filtered Data Preview {len(df)} x {len(df.columns)}",expanded=False):
