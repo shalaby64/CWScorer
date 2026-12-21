@@ -40,8 +40,8 @@ ignores={'CW_LOG':
                      ['rated_by','clue_ref','direction','answer_length','clue_text','editor','day','source_page','authors']
                  }
 ignoreCols=[]
-
-try:
+st.sidebar.write(os.getlogin())
+if True:
     with os.scandir('.') as entries:
         files = [entry.name for entry in entries if entry.is_file()]
         files=[f for f in files if f.find('.csv')>0]
@@ -89,20 +89,21 @@ try:
     with c1:
         st.write('Column Filters')
         for e in ignores.keys():
-            if fname.find(e)==0:
+             if os.path.basename(fname).find(e)==0:
                 ignoreCols=ignores[e]
         colsToShow=st.multiselect('Select Columns To Show',dfMain.columns,default=[c for c in dfMain.columns if c not in ignoreCols])
 
 # Filter Selection
+
     df=df[colsToShow]
 
     with st.expander(f"Filtered Data Preview {len(df)} x {len(df.columns)}",expanded=False):
         st.dataframe(df, width='stretch')
 
     # Separate columns by type for cleaner UI choices
-    all_cols = df.columns.tolist()
-    num_cols = df.select_dtypes(include=np.number).columns.tolist()
-    cat_cols = df.select_dtypes(exclude=np.number).columns.tolist()
+    #all_cols = df.columns.tolist()
+    num_cols =  list(df.select_dtypes(include=np.number).columns)
+    cat_cols = list(df.select_dtypes(exclude=np.number).columns)
 
     # 2. UI Controls in the Sidebar
     with st.sidebar:
@@ -147,5 +148,5 @@ try:
         #result_df = result_df.reset_index()
         st.dataframe(result_df, width='stretch')
 
-except Exception as e:
-    st.error(f'Error Qualifying File For Processing: {e}')
+#except Exception as e:
+#    st.error(f'Error Qualifying File For Processing: {e}')
