@@ -1,3 +1,4 @@
 plotly
 matplotlib
 wordcloud
+openpyxl
