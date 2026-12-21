@@ -40,8 +40,8 @@ ignores={'CW_LOG':
                      ['rated_by','clue_ref','direction','answer_length','clue_text','editor','day','source_page','authors']
                  }
 ignoreCols=[]
-st.sidebar.write(os.getlogin())
-if True:
+
+try:
     with os.scandir('.') as entries:
         files = [entry.name for entry in entries if entry.is_file()]
         files=[f for f in files if f.find('.csv')>0]
@@ -148,5 +148,5 @@ if True:
         #result_df = result_df.reset_index()
         st.dataframe(result_df, width='stretch')
 
-#except Exception as e:
-#    st.error(f'Error Qualifying File For Processing: {e}')
+except Exception as e:
+    st.error(f'Error Qualifying File For Processing: {e}')
