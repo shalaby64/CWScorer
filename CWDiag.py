@@ -30,7 +30,7 @@ def load_data(f,seps, skips):
         if f.find('.xlsx')>-1:
             inDF = pd.read_excel(f, skiprows=skips)
         else:
-            inDF = pd.read_csv(f, encoding='utf-8', sep=f'{seps}', skiprows=skips,on_bad_lines="warn",
+            inDF = pd.read_csv(f, encoding='utf-8', sep=f'{seps}', skiprows=skips,on_bad_lines="skip",
                                encoding_errors="replace")
             #st.write(seps, skips)
     return inDF
@@ -95,7 +95,7 @@ try:
     df=df[colsToShow]
 
     with st.expander(f"Filtered Data Preview {len(df)} x {len(df.columns)}",expanded=False):
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width='stretch')
 
     # Separate columns by type for cleaner UI choices
     all_cols = df.columns.tolist()
