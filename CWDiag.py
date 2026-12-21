@@ -9,9 +9,10 @@ import os
 
 #from pygments.lexers.sql import language_callback
 
+
 st.set_page_config(page_title="Raw Data Diagnosing", layout="wide")
 st.subheader("📊 Interactive Mining")
-#@st.cache_data
+@st.cache_data
 def load_data(f,seps, skips):
     skips -= 1
     if not isinstance(f,str):
@@ -34,6 +35,11 @@ def load_data(f,seps, skips):
                                encoding_errors="replace")
             #st.write(seps, skips)
     return inDF
+
+ignores={'CW_LOG':
+                     ['rated_by','clue_ref','direction','answer_length','clue_text','editor','day','source_page','authors']
+                 }
+ignoreCols=[]
 
 try:
     with os.scandir('.') as entries:
@@ -82,10 +88,6 @@ try:
             st.info('No Clear Date Column Detected', width='stretch')
     with c1:
         st.write('Column Filters')
-        ignores={'CW_LOG':
-                     ['rated_by','clue_ref','direction','answer_length','clue_text','editor','day','source_page','authors']
-                 }
-        ignoreCols=[]
         for e in ignores.keys():
             if fname.find(e)==0:
                 ignoreCols=ignores[e]
@@ -119,31 +121,31 @@ try:
                 fill_zero = st.checkbox("Fill NaN with 0", value=True)
                 showTotal=st.checkbox("Show Totals", value=True)
 
+    result_df = []
+    if operation == "GroupBy":
+        if group_cols and val_cols:
+            # Direct mapping of UI inputs to df.groupby()
+            result_df = df.groupby(group_cols, as_index=False)[val_cols].agg(agg_func)
+            st.code(f"df.groupby({group_cols})[{val_cols}].agg('{agg_func}')",language='python')
 
-        result_df=[]
-        if operation == "GroupBy":
-            if group_cols and val_cols:
-                # Direct mapping of UI inputs to df.groupby()
-                result_df = df.groupby(group_cols, as_index=False)[val_cols].agg(agg_func)
-                st.code(f"df.groupby({group_cols})[{val_cols}].agg('{agg_func}')",language='python')
+    elif operation == "Pivot Table":
+        if index_cols and val_cols:
+            # Direct mapping of UI inputs to pd.pivot_table()
+            result_df = pd.pivot_table(
+                df,
+                index=index_cols,
+                columns=col_cols if col_cols else None,
+                values=val_cols,
+                aggfunc=agg_func,
+                fill_value=0 if fill_zero else None,
+                margins=showTotal,
+            )
+            st.code(f"df.pivot_table(index={index_cols},columns={col_cols}, values={val_cols},agg_func='{agg_func}',fill_value={fill_zero}, margins={showTotal})",language='python')
 
-        elif operation == "Pivot Table":
-            if index_cols and val_cols:
-                # Direct mapping of UI inputs to pd.pivot_table()
-                result_df = pd.pivot_table(
-                    df,
-                    index=index_cols,
-                    columns=col_cols if col_cols else None,
-                    values=val_cols,
-                    aggfunc=agg_func,
-                    fill_value=0 if fill_zero else None,
-                    margins=showTotal,
-                )
-                st.code(f"df.pivot_table(index={index_cols},columns={col_cols}, values={val_cols},agg_func='{agg_func}',fill_value={fill_zero}, margins={showTotal})",language='python')
-        if isinstance(result_df,pd.DataFrame):
-            #result_df.columns = ['_'.join(map(str, col)).strip() for col in result_df.columns.values]
-            #result_df = result_df.reset_index()
-            st.dataframe(result_df, use_container_width=True)
+    if isinstance(result_df,pd.DataFrame):
+        #result_df.columns = ['_'.join(map(str, col)).strip() for col in result_df.columns.values]
+        #result_df = result_df.reset_index()
+        st.dataframe(result_df, width='stretch')
 
 except Exception as e:
     st.error(f'Error Qualifying File For Processing: {e}')
