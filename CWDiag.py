@@ -40,7 +40,7 @@ ignores={'CW_LOG':
                      ['rated_by','clue_ref','direction','answer_length','clue_text','editor','day','source_page','authors']
                  }
 ignoreCols=[]
-if True:
+try:
     with os.scandir('.') as entries:
         files = [entry.name for entry in entries if entry.is_file()]
         files=[f for f in files if f.find('.csv')>0]
@@ -110,14 +110,14 @@ if True:
         operation = st.radio("Operation", ["None","GroupBy", "Pivot Table"],index=0)
 
         if operation!='None':
-            agg_func = st.selectbox("Aggregation Function", ["sum", "mean", "count", "min", "max",'nunique'])
+            agg_func = st.selectbox("Aggregation Function", ["sum", "mean","median", "count", "min", "max",'nunique'])
             if operation == "GroupBy":
                 group_cols = st.multiselect("Group By (Index)", options=cat_cols, default=[cat_cols[0]])
-                val_cols = st.multiselect("Values to Aggregate", options=num_cols, default=[num_cols[0]])
+                val_cols = st.multiselect("Values to Aggregate", options=cat_cols, default=[cat_cols[0]])
             elif operation == "Pivot Table":
                 index_cols = st.multiselect("Rows (Index)", options=cat_cols, default=[cat_cols[0]])
                 col_cols = st.multiselect("Columns", options=cat_cols, default=[cat_cols[1]])
-                val_cols = st.multiselect("Values", options=num_cols, default=[num_cols[0]])
+                val_cols = st.multiselect("Values", options=cat_cols, default=[cat_cols[0]])
                 fill_zero = st.checkbox("Fill NaN with 0", value=True)
                 showTotal=st.checkbox("Show Totals", value=True)
 
@@ -147,5 +147,5 @@ if True:
         #result_df = result_df.reset_index()
         st.dataframe(result_df, width='stretch')
 
-#except Exception as e:
-#    st.error(f'Error Qualifying File For Processing: {e}')
+except Exception as e:
+    st.error(f'Error In Processing: {e}')
