@@ -171,6 +171,14 @@ else:
             if len(gFile) < 50:
                 print(f'{f} is too small with {len(gFile)} rows')
             else:
+                # Check For Header Row and add if missing
+                headCol = ['puzzle', 'title', 'date', 'author', 'rated_by', 'source_page', 'clue_ref', 'direction',
+                           'answer_length', 'rating', 'clue_type', 'clue_text', 'answer']
+                if set(headCol).intersection(gFile.columns) == set():
+                    new_row = pd.DataFrame([gFile.columns], columns=gFile.columns)
+                    gFile = pd.concat([new_row, gFile], ignore_index=True)
+                    gFile.columns = headCol
+                    print(f'Added Missing Headers: {gFile.columns}')
                 gFile = gFile.drop(gFile[gFile['clue_ref'].str.upper() == 'TOTAL'].index)
                 gFile = gFile.dropna(subset=['date', 'direction', 'clue_ref'])
                 gFile.columns = ['puzzle' if c.startswith('puzzle') else c for c in gFile.columns]
