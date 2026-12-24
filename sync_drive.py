@@ -28,6 +28,24 @@ def subParseCredits(entry):
 
     return constructor, editor
 
+def subParseAuthors(t,c='authors'):
+    import spacy
+    import re
+    t[c]=t[c].apply(lambda r: re.sub(r'\s+(?:and|&)\s+', ', ',r))
+    #t.loc[t[c]=='Erik',c]='Erik Agard'
+    nlp = spacy.load("en_core_web_sm", disable=["tagger", "parser", "lemmatizer"])
+    texts = t[c].fillna("Team").astype(str).tolist()
+    # Extract PERSON entities in batches
+    t[c] = [
+        "/".join([ent.text.strip() for ent in doc.ents if ent.label_ == "PERSON"])
+        for doc in nlp.pipe(texts, batch_size=50)
+    ]
+    #t[['constructor','editor']]=t['constructor'].str.split('/',expand=True,n=1)
+    t['constructor']=t[c].str.split('/',expand=True)[0].str.strip()
+    t.loc[t['constructor']=='','constructor']='Team'
+    t.loc[t[c]=='',c]='Team'
+    return t
+
 def subResolveGoogleObject(file):
     file_id = file['id']
     file_name = file['name']
@@ -199,7 +217,8 @@ else:
                         t = t.rename(columns={'distance_rating_1to5': 'rating', 'clue text': 'clue_text', e: 'authors',
                                               'clue_type': 'clue_type_raw'})
                         t['clue_type'] = t['clue_type_raw'].str.strip().str.lower().map(CLUE_TYPE_MAP).fillna('Other')
-                        t[['constructor', 'editor']] = [subParseCredits(item) for item in t['authors']]
+                        #t[['constructor', 'editor']] = [subParseCredits(item) for item in t['authors']]
+                        t = subParseAuthors(t, 'authors')
                         t['day'] = pd.to_datetime(t['date']).dt.day_name()
                         print(f'Found {len(t)} clues in {puzz}/ {pDate}')
                         df = pd.concat([df, t])

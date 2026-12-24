@@ -2,3 +2,5 @@ plotly
 matplotlib
 wordcloud
 openpyxl
+spacy
+en-core-web-sm @ https://github.com
