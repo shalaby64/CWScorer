@@ -191,8 +191,15 @@ if os.path.isfile(cwFile):
             #st.write(r)
             puzz,prev, curr,x,title = r
             score=list(levels.keys())[round(curr)]
-            histAvg=df[df['puzzle']==puzz]['rating'].mean()
+            histAvg=df[(df['puzzle']==puzz)& (df['date']<dts[-1])]['rating'].mean()
             fig=subMakeGauge( curr , prev,title, histAvg, bool(curr))
+            # fig.add_annotation(
+            #     x=0.5,
+            #     y=0.15,
+            #     text=f"<b>Threshold: {histAvg}</b>",
+            #     showarrow=False,
+            #     font=dict(size=14, color="red"),
+            # )
             fig.update_layout(height=300, margin=dict(t=30, b=10, l=25, r=25))
             if puzz.startswith('NY'):
                 foo=f"https://www.nytimes.com/crosswords/game/daily/{dts[-1].strftime('%Y/%m/%d')}"
