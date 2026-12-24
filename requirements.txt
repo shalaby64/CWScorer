@@ -2,5 +2,4 @@ plotly
 matplotlib
 wordcloud
 openpyxl
-spacy>=3.7.0
 

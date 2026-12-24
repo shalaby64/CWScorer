@@ -23,11 +23,15 @@ jobs:
       - name: Install dependencies
         run: pip install google-api-python-client google-auth pandas spacy
 
+      - name: Download spaCy language model
+        run: python -m spacy download en_core_web_sm
+
       - name: Run Python script
         env:
           GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
           GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
           GDRIVE_IN_FOLDER: ${{ secrets.GDRIVE_IN_FOLDER }}
+
       - name: Process New Files
         run: python sync_drive.py
 
