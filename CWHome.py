@@ -184,7 +184,7 @@ if os.path.isfile(cwFile):
             st.write(t)
             
     t= df[df['date'].isin(dts)].pivot_table(index='puzzle',columns='date',
-        values=['rating','title'],aggfunc={'rating':'mean','title':'last'}).reset_index()
+        values=['rating','title'],aggfunc={'rating':'mean','title':'last'}).fillna({'rating': 0, 'title': ''}.reset_index()
     cols = st.columns(len(t), gap='small')
     for col, (_, r) in zip(cols, t.iterrows()):
         with col:
