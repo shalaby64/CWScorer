@@ -279,7 +279,7 @@ if os.path.isfile(cwFile):
     curr=t.iloc[-1]['cum']
     prev= t.iloc[-2]['cum']
 
-    with st.sidebar.container(border=False):
+    with st.sidebar.container( border=False):
         #fig=subMakeGauge(curr,prev,f"GROK harvesting thru {t.index[-1].strftime(dtFmt)}",0,False)
         #fig.update_layout(margin=dict(l=0, r=0, t=15, b=0))
         #st.plotly_chart(fig,height=100,width='content', config=plConfig)
@@ -312,7 +312,7 @@ if os.path.isfile(cwFile):
             dateRange = st.slider('Select Span', start_date, end_date, (start_date, end_date),format='ddd MMM D, YYYY',label_visibility='visible')
         else:
             dateRange = st.date_input(
-                    "",
+                    " ",
                     value=end_date,
                     min_value=start_date,
                     max_value=end_date,
