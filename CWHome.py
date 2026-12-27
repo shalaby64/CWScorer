@@ -376,9 +376,9 @@ if os.path.isfile(cwFile):
 
             "answer":st.column_config.TextColumn("Clue Answer"),
             "answer_length":st.column_config.NumberColumn("Length"),
-            "% All":st.column_config.NumberColumn("Frequency"),
+            "% All":st.column_config.NumberColumn("Appears"),
             "median All": st.column_config.NumberColumn("Obscurity"),
-            "constructornunique":st.column_config.NumberColumn("Favored"),
+            "constructornunique":st.column_config.NumberColumn("Author Bias"),
             }   , width='stretch', hide_index=True, height=750)
 
         foo = f"{filt.iloc[0]['date'].strftime(dtFmt)} Single Day Rage" if filt['date'].nunique() == 1 else 'Trends for the Geeks'
