@@ -350,6 +350,7 @@ if os.path.isfile(cwFile):
         }
 
         word_to_freq = dict(zip(t["answer"], t["count All"]))
+        word_to_freq = dict(sorted(word_to_freq.items(), key=lambda item: item[1], reverse=True))
         word_to_cat = dict(zip(t["answer"], t["median All"]))
 
         fontSize=12
