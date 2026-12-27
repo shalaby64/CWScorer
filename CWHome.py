@@ -338,8 +338,7 @@ if os.path.isfile(cwFile):
         t=t.merge(tots, on='answer' )
         t['median All'] = t['ratingmedian'].astype(int)
         t['% All'] = t['count All'] / t['ratingcount']
-        t = t[1:x].sort_values('count All', ascending=False)
-        st.dataframe(t)
+        t = t[1:].sort_values('count All', ascending=False)[:x]
         cmap = plt.get_cmap(ColorMap)
         # Custom alternative:
         # cmap = mcolors.LinearSegmentedColormap.from_list("custom", ["#d73027", "#1a9850"])
@@ -351,7 +350,7 @@ if os.path.isfile(cwFile):
         }
 
         word_to_freq = dict(zip(t["answer"], t["count All"]))
-        word_to_freq = dict(sorted(word_to_freq.items(), key=lambda item: item[1], reverse=True))
+        #word_to_freq = dict(sorted(word_to_freq.items(), key=lambda item: item[1], reverse=True))
         word_to_cat = dict(zip(t["answer"], t["median All"]))
 
         fontSize=12
