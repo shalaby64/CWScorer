@@ -326,18 +326,17 @@ if os.path.isfile(cwFile):
         st.error(f"GROK took a break and didn't harvest for  {','.join(set([e.strftime(dtFmt) for e in dateRange]))}")
     else:
         # Filter Dependent Visuals
-        t = filt.pivot_table(index='answer', columns='puzzle', values='rating', aggfunc=['count', 'median'],
+        t = filt.pivot_table(index=['answer','answer_length'], columns='puzzle', values='rating', aggfunc=['count', 'median'],
                              margins=True).reset_index()
         tots=df[df['answer'].isin(t['answer'])].groupby('answer').\
             agg({'rating':['count','median'],'constructor':'nunique'}).reset_index()
         tots.columns=[''.join(c) for c in tots.columns]
-        x = st.slider("Subtle Hints", 1, min(250,len(t[:-1])),75
-            if len(set(dateRange))>1 else len(t[:-1]) ,
-                      label_visibility='visible')
+        x = st.slider("Subtle Hints", 1, min(250,len(t[:-1])),
+                75 if len(set(dateRange))>1 else len(t[:-1]))
         t.columns = [' '.join(c).strip() for c in t.columns]
-        t=t.merge(tots, on='answer' )
+        t = t.merge(tots, on='answer')
         t['median All'] = t['ratingmedian'].astype(int)
-        t['% All'] = t['count All'] / t['ratingcount']
+        t['% All'] = t['count All'] / t['ratingcount'].sum()
         t = t[1:].sort_values('count All', ascending=False)[:x]
         cmap = plt.get_cmap(ColorMap)
         # Custom alternative:
@@ -350,7 +349,6 @@ if os.path.isfile(cwFile):
         }
 
         word_to_freq = dict(zip(t["answer"], t["count All"]))
-        #word_to_freq = dict(sorted(word_to_freq.items(), key=lambda item: item[1], reverse=True))
         word_to_cat = dict(zip(t["answer"], t["median All"]))
 
         fontSize=12
@@ -368,14 +366,16 @@ if os.path.isfile(cwFile):
             bgColor='white'
             bgColor=ColorMap
             #t.drop(columns=[c for c in t.columns[1:] if c.find('All') == -1], inplace=True)
-            t=t[['answer','median All','% All','constructornunique']]
+            t=t[['answer','answer_length','median All','% All','constructornunique']]
             styled_df = t.head(x).style.format({
-            '% All' : '{:,.0%}',
+            '% All' : '{:,.2%}',
+            'answer_length':'{:,.0f}',
             'median All': '{:,.0f}'}).background_gradient(subset=['median All'], cmap=bgColor)
 
             st.dataframe(styled_df, column_config={
 
             "answer":st.column_config.TextColumn("Clue Answer"),
+            "answer_length":st.column_config.NumberColumn("Length"),
             "% All":st.column_config.NumberColumn("Frequency"),
             "median All": st.column_config.NumberColumn("Obscurity"),
             "constructornunique":st.column_config.NumberColumn("Favored"),
