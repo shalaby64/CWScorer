@@ -366,7 +366,7 @@ if os.path.isfile(cwFile):
             bgColor='white'
             bgColor=ColorMap
             #t.drop(columns=[c for c in t.columns[1:] if c.find('All') == -1], inplace=True)
-            t=t[['answer','answer_length','median All','% All','constructornunique']]
+            t=t[['answer','median All','% All','constructornunique','answer_length']]
             styled_df = t.head(x).style.format({
             '% All' : '{:,.2%}',
             'answer_length':'{:,.0f}',
