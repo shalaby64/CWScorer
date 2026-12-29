@@ -4,6 +4,7 @@ import plotly.graph_objects as go
 import streamlit as st
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
+
 import numpy as np
 
 import os
@@ -212,28 +213,71 @@ if os.path.isfile(cwFile):
                 st.link_button(f"Go to {puzz} Puzzle", foo,width ='stretch' )
     c1, c2 = st.columns(2, gap='small', border=True)
     with c1:
-        t = df.groupby(['day', 'puzzle','clue_type']).agg({'rating': 'median'}).reset_index()
-        t["day"] = pd.Categorical(t["day"].str.strip(), categories=day_order, ordered=True)
-        t=t.sort_values('day')
-        fig = px.box(t,
-                     x="day",
-                     y='rating',
-                     color="puzzle",
-                     points=False,  # False, #outliers, all, supectedoutliers
-                     boxmode='group',  # overlay or group
-                     color_discrete_map=discreteColorMap,
-                     labels='puzzle',
-                     # hover_data=["ID"],
-                     )
+        #t = df.groupby(['day', 'puzzle','clue_type']).agg({'rating': 'median'}).reset_index()
+        fig=go.Figure()
+        for p in df['puzzle'].unique():
+            t = df[df['puzzle']==p].groupby(['puzzle','day']).agg(
+                open=('rating','mean'),
+                high=('rating','max'),
+                low=('rating','min'),
+               # close=('rating','mean'),
+            ).reset_index()
+            t["day"] = pd.Categorical(t["day"].str.strip(), categories=day_order, ordered=True)
+            t = t.sort_values('day')
+            histAvg = df[(df['puzzle'] == p) & (df['date'] == dts[-1])]['rating'].mean()
+            t['close']=histAvg
+            custom_hover = [
+                f"<b>Day:</b> {row['day']}<br>"
+                f"<b>Average:</b> {row['open']}<br>"
+                f"<b>Highest:</b> {row['high']}<br>"
+                f"<b>Lowest:</b> {row['low']}<br>"
+                f"<b>Today:</b> {row['close']}"
+                for _, row in t.iterrows()
+            ]
+            fig.add_trace(go.Candlestick(
+                x=t["day"],
+                open=t['open'],
+                high=t["high"],
+                low=t["low"],
+                close=t["close"],
+                name=p,
+                increasing_line_color=discreteColorMap[p],
+                decreasing_line_color=discreteColorMap[p],
+                whiskerwidth=.75,  # Width of the horizontal tick at the top/bottom of wicks (0 to 1)
+                line_width=3,  # Thickness of the wicks and box border in pixels (default is 1)
+                hovertext=custom_hover,
+                hoverinfo="text",  # Tells Plotly to show ONLY your custom text
+            )
+            )
+            fig.add_hline(
+                y=histAvg,
+                line_dash="dashdot",  # Options: "solid", "dot", "dash", "dashdot"
+                line_color=discreteColorMap[p],
+                line_width=1,
+                #annotation_text=f"Today: {histAvg:,.1f}",
+                #annotation_position="bottom right",  # Options: "top left", "top right", "bottom left", "bottom right"
+            )
+
+        # fig = px.box(t,
+        #              x="day",
+        #              y='rating',
+        #              color="puzzle",
+        #              points=False,  # False, #outliers, all, supectedoutliers
+        #              boxmode='group',  # overlay or group
+        #              color_discrete_map=discreteColorMap,
+        #              labels='puzzle',
+        #              # hover_data=["ID"],
+        #              )
         fig.update_layout(
             title="Weekly Obscurity Trend",
-            xaxis_title="Day of Week",
+            xaxis_title="Day",
             yaxis_title="Obscurity",
             showlegend=True,
             # margin=dict(l=20, r=20, t=40, b=20),
             # height=400,
             legend=dict(orientation="h", yanchor="bottom", y=-1, xanchor="center", x=.5),
-            legend_title_text="Puzzle Curator"
+            legend_title_text="Puzzle Curator",
+            xaxis_rangeslider_visible = False
         )
         st.plotly_chart(fig, width='content', height='content', config=plConfig)
     with c2:
@@ -410,23 +454,44 @@ if os.path.isfile(cwFile):
                     with col:
                         i,p = r
                         st.write(p)
-                        t = filt[filt['puzzle'] == p].groupby(['constructor']).agg(vals=('rating', 'median')).reset_index()
-                        grpColors = px.colors.qualitative.G10
-                        fig = go.Figure(data=[go.Pie(
-                            labels=t['constructor'],
-                            values=t['vals'],
-                            textinfo='value+percent',
-                            textfont_size=12,
-                            title="",
-                            marker=dict(colors=grpColors),
-                            showlegend=False
-                        )])
-                        fig.update_traces(texttemplate='%{label}<br>%{value:.1} (%{percent:.1%})',textposition='inside', marker={'colors': grpColors})
-                        fig.update_layout(
-                            margin=dict(l=10, r=10, t=0, b=0),
-                            #legend=dict(orientation="h", yanchor="bottom", y=-.5, xanchor="center", x=.5),
-
+                        t = filt[filt['puzzle'] == p].groupby(['constructor','clue_type']).agg(vals=('rating', 'median')).reset_index()
+                        #st.write(t)
+                        fig=px.bar(
+                            t,
+                            x="constructor",
+                            y='vals',
+                            color="clue_type",
+                            text_auto=False,
+                            barmode='overlay',
+                            color_discrete_map=discreteColorMap
                         )
+                        fig.update_layout(
+                            title="Favored Clue Types",
+                            barnorm='percent',
+                            #xaxis_title="Curator",
+                            yaxis_title="Obscurity",
+                            showlegend=True,
+                            # margin=dict(l=20, r=20, t=40, b=20),
+                            # height=400,
+                            legend=dict(orientation="h", yanchor="bottom", y=-1, xanchor="center", x=.1),
+                            #legend_title_text="Puzzle Curator"
+                        )
+                        # grpColors = px.colors.qualitative.G10
+                        # fig = go.Figure(data=[go.Pie(
+                        #     labels=t['constructor'],
+                        #     values=t['vals'],
+                        #     textinfo='value+percent',
+                        #     textfont_size=12,
+                        #     title="",
+                        #     marker=dict(colors=grpColors),
+                        #     showlegend=False
+                        # )])
+                        # fig.update_traces(texttemplate='%{label}<br>%{value:.1} (%{percent:.1%})',textposition='inside', marker={'colors': grpColors})
+                        # fig.update_layout(
+                        #     margin=dict(l=10, r=10, t=0, b=0),
+                        #     #legend=dict(orientation="h", yanchor="bottom", y=-.5, xanchor="center", x=.5),
+                        #
+                        # )
                         st.plotly_chart(fig, width='content', height='content',key=f'pie{p}', config=plConfig)
 else:
     st.info(f"👆 {cwFile}  Does Not Exist")
