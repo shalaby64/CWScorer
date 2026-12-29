@@ -212,16 +212,19 @@ if os.path.isfile(cwFile):
                 st.link_button(f"Go to {puzz} Puzzle", foo,width ='stretch' )
     c1, c2 = st.columns(2, gap='small', border=True)
     with c1:
-        t = df.groupby(['day', 'puzzle']).agg({'rating': 'mean'}).reset_index()
+        t = df.groupby(['day', 'puzzle','clue_type']).agg({'rating': 'median'}).reset_index()
         t["day"] = pd.Categorical(t["day"].str.strip(), categories=day_order, ordered=True)
         t=t.sort_values('day')
-        fig = px.line(
-            t,
-            x="day",
-            y=["rating"],
-            color='puzzle',
-            color_discrete_map=discreteColorMap
-        )
+        fig = px.box(t,
+                     x="day",
+                     y='rating',
+                     color="puzzle",
+                     points=False,  # False, #outliers, all, supectedoutliers
+                     boxmode='group',  # overlay or group
+                     color_discrete_map=discreteColorMap,
+                     labels='puzzle',
+                     # hover_data=["ID"],
+                     )
         fig.update_layout(
             title="Weekly Obscurity Trend",
             xaxis_title="Day of Week",
@@ -366,7 +369,7 @@ if os.path.isfile(cwFile):
             bgColor='white'
             bgColor=ColorMap
             #t.drop(columns=[c for c in t.columns[1:] if c.find('All') == -1], inplace=True)
-            t=t[['answer','median All','% All','constructornunique','answer_length']]
+            t=t[['answer','answer_length','median All','% All','constructornunique']]
             styled_df = t.head(x).style.format({
             '% All' : '{:,.2%}',
             'answer_length':'{:,.0f}',
@@ -402,33 +405,12 @@ if os.path.isfile(cwFile):
                             foo="https://play.usatoday.com/crossword"
                         st.link_button(f"Go to {puzz} Puzzle", foo, width='stretch')
             else:
-                for p in filt['puzzle'].unique():
-                    st.write(p)
-                    col1, col2 = st.columns(2, gap='small')
-                    with col1:
-                        t = filt[filt['puzzle'] == p].groupby(['day', 'clue_type']).agg({'rating': 'mean'}).reset_index()
-                        t["day"] = pd.Categorical(t["day"].str.strip(), categories=day_order, ordered=True)
-                        t=t.sort_values('day')
-                        fig = px.line(
-                            t,
-                            x="day",
-                            y="rating",
-                            color='clue_type',
-                        )
-                        fig.update_layout(
-                            # title="Weekly Frequency of Ratings",
-                            xaxis_title="",
-                            yaxis_title="Obscurity",
-                            showlegend=False,
-                            margin=dict(l=0, r=0, t=0, b=0),
-                            #height=400,
-                            #legend=dict(orientation="h", yanchor="bottom", y=-.5, xanchor="left", x=0),
-                            #legend_title_text="Clue Types"
-                        ) 
-                        #fig.update_traces(texttemplate='%{x}',textposition="top center" )
-                        st.plotly_chart(fig, width='content', height='content',key=f'li{p}', config=plConfig)
-                    with col2:
-                        t = filt[filt['puzzle'] == p].groupby(['constructor']).agg(vals=('rating', 'mean')).reset_index()
+                cols = st.columns(len(filt['puzzle'].unique()), gap='small')
+                for col, (_, r) in zip(cols,filt['puzzle'].drop_duplicates().reset_index().iterrows()):
+                    with col:
+                        i,p = r
+                        st.write(p)
+                        t = filt[filt['puzzle'] == p].groupby(['constructor']).agg(vals=('rating', 'median')).reset_index()
                         grpColors = px.colors.qualitative.G10
                         fig = go.Figure(data=[go.Pie(
                             labels=t['constructor'],
@@ -444,7 +426,7 @@ if os.path.isfile(cwFile):
                             margin=dict(l=10, r=10, t=0, b=0),
                             #legend=dict(orientation="h", yanchor="bottom", y=-.5, xanchor="center", x=.5),
 
-                        ) 
+                        )
                         st.plotly_chart(fig, width='content', height='content',key=f'pie{p}', config=plConfig)
 else:
     st.info(f"👆 {cwFile}  Does Not Exist")
