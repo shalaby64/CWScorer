@@ -211,9 +211,9 @@ if os.path.isfile(cwFile):
                 st.text(f'Kinda {score}', help=levels[score], text_alignment="center", width="stretch")
                 st.plotly_chart(fig, width='content', config=plConfig)
                 st.link_button(f"Go to {puzz} Puzzle", foo,width ='stretch' )
-    c1, c2 = st.columns(2, gap='small', border=True)
-    with c1:
-        #t = df.groupby(['day', 'puzzle','clue_type']).agg({'rating': 'median'}).reset_index()
+    #c1, c2 = st.columns(2, gap='small', border=True)
+    #with c1:
+    with st.container(border=True):
         fig=go.Figure()
         for p in df['puzzle'].unique():
             t = df[df['puzzle']==p].groupby(['puzzle','day']).agg(
@@ -243,31 +243,21 @@ if os.path.isfile(cwFile):
                 name=p,
                 increasing_line_color=discreteColorMap[p],
                 decreasing_line_color=discreteColorMap[p],
-                whiskerwidth=.75,  # Width of the horizontal tick at the top/bottom of wicks (0 to 1)
-                line_width=3,  # Thickness of the wicks and box border in pixels (default is 1)
+                whiskerwidth=0,  # Width of the horizontal tick at the top/bottom of wicks (0 to 1)
+                line_width=1,  # Thickness of the wicks and box border in pixels (default is 1)
                 hovertext=custom_hover,
                 hoverinfo="text",  # Tells Plotly to show ONLY your custom text
-            )
+                )
             )
             fig.add_hline(
                 y=histAvg,
-                line_dash="dashdot",  # Options: "solid", "dot", "dash", "dashdot"
+                line_dash="dot",  # Options: "solid", "dot", "dash", "dashdot"
                 line_color=discreteColorMap[p],
-                line_width=1,
+                line_width=3,
                 #annotation_text=f"Today: {histAvg:,.1f}",
                 #annotation_position="bottom right",  # Options: "top left", "top right", "bottom left", "bottom right"
             )
 
-        # fig = px.box(t,
-        #              x="day",
-        #              y='rating',
-        #              color="puzzle",
-        #              points=False,  # False, #outliers, all, supectedoutliers
-        #              boxmode='group',  # overlay or group
-        #              color_discrete_map=discreteColorMap,
-        #              labels='puzzle',
-        #              # hover_data=["ID"],
-        #              )
         fig.update_layout(
             title="Weekly Obscurity Trend",
             xaxis_title="Day",
@@ -279,33 +269,7 @@ if os.path.isfile(cwFile):
             legend_title_text="Puzzle Curator",
             xaxis_rangeslider_visible = False
         )
-        st.plotly_chart(fig, width='content', height='content', config=plConfig)
-    with c2:
-        t = df.groupby(['clue_type', 'puzzle']).agg(cnts=('clue_ref', 'count')).reset_index()
-        t['value'] = (t['cnts'] / t['cnts'].sum()) * 100
-        # st.write(t['value'].sum())
-        fig = px.bar(
-            t,
-            x="clue_type",
-            y='value',
-            color="puzzle",
-            text_auto=False,
-            barmode='overlay',
-            color_discrete_map=discreteColorMap
-        )
-        fig.update_layout(
-            title="Frequency of Clues Types",
-            # barnorm='percent',
-            xaxis_title="",
-            yaxis_title="% of All Clues",
-            showlegend=True,
-            #margin=dict(l=20, r=20, t=40, b=20),
-            # height=400,
-            legend=dict(orientation="h", yanchor="bottom", y=-1, xanchor="center", x=.5),
-            legend_title_text="Puzzle Curator"
-        )
-        fig.update_xaxes(categoryorder="total descending")
-        st.plotly_chart(fig, width='content', height='content',config= plConfig)
+        st.plotly_chart(fig, width='stretch', height='content', config=plConfig)
         
     #Build The Side Bar
     t = df.pivot_table(index='puzzle', columns='rating', values='clue_ref', aggfunc='count',fill_value=0)
@@ -327,11 +291,7 @@ if os.path.isfile(cwFile):
     prev= t.iloc[-2]['cum']
 
     with st.sidebar.container( border=False):
-        #fig=subMakeGauge(curr,prev,f"GROK harvesting thru {t.index[-1].strftime(dtFmt)}",0,False)
-        #fig.update_layout(margin=dict(l=0, r=0, t=15, b=0))
-        #st.plotly_chart(fig,height=100,width='content', config=plConfig)
-
-        delta= f'{((curr-prev)/prev):.0%}' 
+        delta= f'{((curr-prev)/prev):.0%}'
         curr=f'{curr:,.0f}'
         st.metric(f"GROK harvesting thru {t.index[-1].strftime(dtFmt)}",curr, delta, width='stretch' ,height='content' )
         st.table( styled_df, hide_index=True )
@@ -444,9 +404,9 @@ if os.path.isfile(cwFile):
                         st.text(f'Kinda {score}', help=levels[score], text_alignment="center", width="stretch")
                         st.plotly_chart(fig, width='content', key=r , config=plConfig)
                         if puzz.startswith('NY'):
-                            foo = f"https://www.nytimes.com/crosswords/game/daily/{t['date'].dt.strftime('%Y/%m/%d')}"
+                            foo = f"https://www.nytimes.com/crosswords/game/daily/{t['date'][0].strftime('%Y/%m/%d')}"
                         else:
-                            foo="https://play.usatoday.com/crossword"
+                            foo="https://play.usatoday.com/crossword/archive"
                         st.link_button(f"Go to {puzz} Puzzle", foo, width='stretch')
             else:
                 cols = st.columns(len(filt['puzzle'].unique()), gap='small')
@@ -476,22 +436,6 @@ if os.path.isfile(cwFile):
                             legend=dict(orientation="h", yanchor="bottom", y=-1, xanchor="center", x=.1),
                             #legend_title_text="Puzzle Curator"
                         )
-                        # grpColors = px.colors.qualitative.G10
-                        # fig = go.Figure(data=[go.Pie(
-                        #     labels=t['constructor'],
-                        #     values=t['vals'],
-                        #     textinfo='value+percent',
-                        #     textfont_size=12,
-                        #     title="",
-                        #     marker=dict(colors=grpColors),
-                        #     showlegend=False
-                        # )])
-                        # fig.update_traces(texttemplate='%{label}<br>%{value:.1} (%{percent:.1%})',textposition='inside', marker={'colors': grpColors})
-                        # fig.update_layout(
-                        #     margin=dict(l=10, r=10, t=0, b=0),
-                        #     #legend=dict(orientation="h", yanchor="bottom", y=-.5, xanchor="center", x=.5),
-                        #
-                        # )
                         st.plotly_chart(fig, width='content', height='content',key=f'pie{p}', config=plConfig)
 else:
     st.info(f"👆 {cwFile}  Does Not Exist")
