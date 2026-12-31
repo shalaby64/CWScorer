@@ -134,12 +134,12 @@ def subMakeGauge(cur,prev, title, base, showGauge):
         fig = go.Figure(go.Indicator(
             mode="gauge+number+delta",
             value=cur,
-            title = {'text': f'{title}', "font":{"size": 16}},
+            title = {'text': f'{title}', "font":{"size": 16, "weight": "bold"}},
             delta={ "reference": prev,
                    "position": "bottom",
                    scaleDirection:  deltaKey[scaleDirection]
               },
-            number={"font": {"size": 32}, "valueformat": valDict['Emperical']},
+            number={"font": {"size": 24}, "valueformat": valDict['Emperical']},
             gauge={'axis': {'range': [0, 5],
                             'tickformat': '.0', "tickmode": "array",
                             "tickvals": targ,  # Forces labels to appear at thresholds
@@ -158,11 +158,11 @@ def subMakeGauge(cur,prev, title, base, showGauge):
         fig = go.Figure(go.Indicator(
             mode="number+delta",
             value=cur,
-            title = {'text': f'{title}', "font":{"size": 14}},
+            title = {'text': f'{title}', "font":{"size": 12}},
             #title=f'{title}',
             delta={'reference': prev, "increasing": {"symbol": "▲", "color": "green"}, "relative": True,
                    "valueformat": ",.0%"},
-            number={"font": {"size": 36}, "valueformat": valDict['Emperical']}
+            number={"font": {"size": 14}, "valueformat": valDict['Emperical']}
         )
         )
 
@@ -187,89 +187,89 @@ if os.path.isfile(cwFile):
     t= (df[df['date'].isin(dts)].pivot_table(index='puzzle',columns='date',
         values=['rating','title'],aggfunc={'rating':'mean','title':'last'}).reset_index().
         fillna({'rating': 0, 'title': ''}))
-    cols = st.columns(len(t), gap='small')
+    cols = st.columns(len(t)+1, gap='small')
     for col, (_, r) in zip(cols, t.iterrows()):
         with col:
             #st.write(r)
             puzz,prev, curr,x,title = r
-            score=list(levels.keys())[round(curr)]
+            score=f'Kinda {list(levels.keys())[round(curr)]}'
             histAvg=df[(df['puzzle']==puzz)& (df['date']<dts[-1])]['rating'].mean()
-            fig=subMakeGauge( curr , prev,title, histAvg, bool(curr))
-            # fig.add_annotation(
-            #     x=0.5,
-            #     y=0.15,
-            #     text=f"<b>Threshold: {histAvg}</b>",
-            #     showarrow=False,
-            #     font=dict(size=14, color="red"),
-            # )
-            fig.update_layout(height=300, margin=dict(t=30, b=10, l=25, r=25))
+            fig=subMakeGauge( curr , prev,score, histAvg, bool(curr))
             if puzz.startswith('NY'):
                 foo=f"https://www.nytimes.com/crosswords/game/daily/{dts[-1].strftime('%Y/%m/%d')}"
             else:
                 foo="https://play.usatoday.com/crossword"
-            with st.container(key=r,border=True):
-                st.text(f'Kinda {score}', help=levels[score], text_alignment="center", width="stretch")
-                st.plotly_chart(fig, width='content', config=plConfig)
-                st.link_button(f"Go to {puzz} Puzzle", foo,width ='stretch' )
+            fig.add_annotation(
+                x=.5,
+                y=.5,
+                text=f"<a href='{foo}' target='_blank'>{title}</a>",
+                showarrow=False,
+                font=dict(size=14, color="blue"),
+            )
+            fig.update_layout(height=250, margin=dict(t=30, b=10, l=25, r=25))
+            #fig.update_layout(height=250, margin=dict(l=0, r=0, t=0, b=0),)
+            with st.container(key=r, border=True):
+                #st.text(f'Kinda {score}', help=levels[score], text_alignment="center", width="stretch")
+                st.plotly_chart(fig, width='content',  config=plConfig)
+                #st.link_button(f"Play ", foo,width ='content' ,type='tertiary',icon='🚀',icon_position='right')
     #c1, c2 = st.columns(2, gap='small', border=True)
-    #with c1:
-    with st.container(border=True):
-        fig=go.Figure()
-        for p in df['puzzle'].unique():
-            t = df[df['puzzle']==p].groupby(['puzzle','day']).agg(
-                open=('rating','mean'),
-                high=('rating','max'),
-                low=('rating','min'),
-               # close=('rating','mean'),
-            ).reset_index()
-            t["day"] = pd.Categorical(t["day"].str.strip(), categories=day_order, ordered=True)
-            t = t.sort_values('day')
-            histAvg = df[(df['puzzle'] == p) & (df['date'] == dts[-1])]['rating'].mean()
-            t['close']=histAvg
-            custom_hover = [
-                f"<b>Day:</b> {row['day']}<br>"
-                f"<b>Average:</b> {row['open']}<br>"
-                f"<b>Highest:</b> {row['high']}<br>"
-                f"<b>Lowest:</b> {row['low']}<br>"
-                f"<b>Today:</b> {row['close']}"
-                for _, row in t.iterrows()
-            ]
-            fig.add_trace(go.Candlestick(
-                x=t["day"],
-                open=t['open'],
-                high=t["high"],
-                low=t["low"],
-                close=t["close"],
-                name=p,
-                increasing_line_color=discreteColorMap[p],
-                decreasing_line_color=discreteColorMap[p],
-                whiskerwidth=0,  # Width of the horizontal tick at the top/bottom of wicks (0 to 1)
-                line_width=1,  # Thickness of the wicks and box border in pixels (default is 1)
-                hovertext=custom_hover,
-                hoverinfo="text",  # Tells Plotly to show ONLY your custom text
+    with cols[2]:
+        with st.container(border=True  ):
+            fig=go.Figure()
+            for p in df['puzzle'].unique():
+                t = df[df['puzzle']==p].groupby(['puzzle','day']).agg(
+                    open=('rating','mean'),
+                    high=('rating','max'),
+                    low=('rating','min'),
+                   # close=('rating','mean'),
+                ).reset_index()
+                t["day"] = pd.Categorical(t["day"].str.strip(), categories=day_order, ordered=True)
+                t = t.sort_values('day')
+                histAvg = df[(df['puzzle'] == p) & (df['date'] == dts[-1])]['rating'].mean()
+                t['close']=histAvg
+                custom_hover = [
+                    f"<b>Day:</b> {row['day']}<br>"
+                    f"<b>Average:</b> {row['open']}<br>"
+                    f"<b>Highest:</b> {row['high']}<br>"
+                    f"<b>Lowest:</b> {row['low']}<br>"
+                    f"<b>Today:</b> {row['close']}"
+                    for _, row in t.iterrows()
+                ]
+                fig.add_trace(go.Candlestick(
+                    x=t["day"],
+                    open=t['open'],
+                    high=t["high"],
+                    low=t["low"],
+                    close=t["close"],
+                    name=p,
+                    increasing_line_color=discreteColorMap[p],
+                    decreasing_line_color=discreteColorMap[p],
+                    whiskerwidth=0,  # Width of the horizontal tick at the top/bottom of wicks (0 to 1)
+                    line_width=1,  # Thickness of the wicks and box border in pixels (default is 1)
+                    hovertext=custom_hover,
+                    hoverinfo="text",  # Tells Plotly to show ONLY your custom text
+                    )
                 )
+                fig.add_hline(
+                    y=histAvg,
+                    line_dash="dot",  # Options: "solid", "dot", "dash", "dashdot"
+                    line_color=discreteColorMap[p],
+                    line_width=3,
+                    #annotation_text=f"Today: {histAvg:,.1f}",
+                    #annotation_position="bottom right",  # Options: "top left", "top right", "bottom left", "bottom right"
+                )
+            fig.update_layout(
+                title="Obscurity By Day",
+                xaxis_title="",
+                yaxis_title="",
+                showlegend=True,
+                height=250,
+                margin=dict(l=0, r=0, t=30, b=0),
+                legend=dict(orientation="h", yanchor="bottom", y=-1, xanchor="center", x=.25),
+                legend_title_text="Puzzle Curator",
+                xaxis_rangeslider_visible = False
             )
-            fig.add_hline(
-                y=histAvg,
-                line_dash="dot",  # Options: "solid", "dot", "dash", "dashdot"
-                line_color=discreteColorMap[p],
-                line_width=3,
-                #annotation_text=f"Today: {histAvg:,.1f}",
-                #annotation_position="bottom right",  # Options: "top left", "top right", "bottom left", "bottom right"
-            )
-
-        fig.update_layout(
-            title="Weekly Obscurity Trend",
-            xaxis_title="Day",
-            yaxis_title="Obscurity",
-            showlegend=True,
-            # margin=dict(l=20, r=20, t=40, b=20),
-            # height=400,
-            legend=dict(orientation="h", yanchor="bottom", y=-1, xanchor="center", x=.5),
-            legend_title_text="Puzzle Curator",
-            xaxis_rangeslider_visible = False
-        )
-        st.plotly_chart(fig, width='stretch', height='content', config=plConfig)
+            st.plotly_chart(fig, width='stretch',   config=plConfig)
         
     #Build The Side Bar
     t = df.pivot_table(index='puzzle', columns='rating', values='clue_ref', aggfunc='count',fill_value=0)
@@ -286,7 +286,6 @@ if os.path.isfile(cwFile):
 
     t=df.groupby(['date']).agg({'clue_ref':'count'}).sort_values('date')
     t['cum']=t["clue_ref"].cumsum()
-    #st.write(t.iloc[-2]['cum'])
     curr=t.iloc[-1]['cum']
     prev= t.iloc[-2]['cum']
 
@@ -359,7 +358,7 @@ if os.path.isfile(cwFile):
         word_to_cat = dict(zip(t["answer"], t["median All"]))
 
         fontSize=12
-        wc = WordCloud(width=400, height=600, relative_scaling=0,
+        wc = WordCloud(width=250, height=250, relative_scaling=0,
                 min_font_size=fontSize, max_font_size=fontSize*3 # colormap="Greys",
         ).generate_from_frequencies(word_to_freq)
 
