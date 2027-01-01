@@ -3,4 +3,3 @@ matplotlib
 wordcloud
 openpyxl
 kaleido>=1
-plotly[kaleido]
