@@ -191,8 +191,8 @@ if os.path.isfile(cwFile):
     cols = st.columns(len(t)+1, gap='small')
     #trace= {'t0':None,'t1':None}
     #pFig = go.Figure()
-    import kaleido
-    kaleido.get_chrome_sync()
+    #import kaleido
+    #kaleido.get_chrome_sync()
     for col, (idx, r) in zip(cols, t.iterrows()):
         with col:
             #st.write(idx)
