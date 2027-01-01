@@ -219,7 +219,7 @@ if os.path.isfile(cwFile):
                 #st.text(f'Kinda {score}', help=levels[score], text_alignment="center", width="stretch")
                 st.plotly_chart(fig, width='content',  config=plConfig)
                 #st.link_button(f"Play ", foo,width ='content' ,type='tertiary',icon='🚀',icon_position='right')
-        tmp_path = os.path.join('./post', f'{puzz}_heat.png')
+        tmp_path = os.path.join('post', f'{puzz}_heat.png')
         fig.update_layout(#grid={"rows": 1, "columns": 2, "pattern": "independent"},
                            height=800, width=800,
                            paper_bgcolor="black",
@@ -382,7 +382,7 @@ if os.path.isfile(cwFile):
         st.info(f"###### *{x} most used answers for puzzles between "
                 f"{' and '.join([d.strftime(dtFmt) for d in dateRange], )} from {' and '.join(puzzle)}.*"
                 )
-        tmp_path = os.path.join('./post', 'wcgraphic.png')
+        tmp_path = os.path.join('post', 'wcgraphic.png')
         fontSize = 12
         wc = WordCloud(width=800, height=800, relative_scaling=0,
                        min_font_size=fontSize, max_font_size=fontSize * 3  # colormap="Greys",
