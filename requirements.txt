@@ -2,5 +2,4 @@ plotly
 matplotlib
 wordcloud
 openpyxl
-kaleido>=1
-plotly[kaleido]
+kaleido=0.2.1
