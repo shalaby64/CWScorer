@@ -1,6 +1,7 @@
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
+import plotly.io as pio
 import streamlit as st
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
@@ -188,13 +189,17 @@ if os.path.isfile(cwFile):
         values=['rating','title'],aggfunc={'rating':'mean','title':'last'}).reset_index().
         fillna({'rating': 0, 'title': ''}))
     cols = st.columns(len(t)+1, gap='small')
-    for col, (_, r) in zip(cols, t.iterrows()):
+    #trace= {'t0':None,'t1':None}
+    #pFig = go.Figure()
+    for col, (idx, r) in zip(cols, t.iterrows()):
         with col:
-            #st.write(r)
+            #st.write(idx)
+            idx=f't{idx}'
             puzz,prev, curr,x,title = r
-            score=f'Kinda {list(levels.keys())[round(curr)]}'
+            title=f'{puzz}: {title}'
+            score=list(levels.keys())[round(curr)]
             histAvg=df[(df['puzzle']==puzz)& (df['date']<dts[-1])]['rating'].mean()
-            fig=subMakeGauge( curr , prev,score, histAvg, bool(curr))
+            fig=subMakeGauge( curr , prev,title, histAvg, bool(curr))
             if puzz.startswith('NY'):
                 foo=f"https://www.nytimes.com/crosswords/game/daily/{dts[-1].strftime('%Y/%m/%d')}"
             else:
@@ -202,7 +207,7 @@ if os.path.isfile(cwFile):
             fig.add_annotation(
                 x=.5,
                 y=.5,
-                text=f"<a href='{foo}' target='_blank'>{title}</a>",
+                text=f"<a href='{foo}' target='_blank'>{score}</a>",
                 showarrow=False,
                 font=dict(size=14, color="blue"),
             )
@@ -212,6 +217,14 @@ if os.path.isfile(cwFile):
                 #st.text(f'Kinda {score}', help=levels[score], text_alignment="center", width="stretch")
                 st.plotly_chart(fig, width='content',  config=plConfig)
                 #st.link_button(f"Play ", foo,width ='content' ,type='tertiary',icon='🚀',icon_position='right')
+        tmp_path = os.path.join('./post', f'{puzz}_heat.png')
+        fig.update_layout(#grid={"rows": 1, "columns": 2, "pattern": "independent"},
+                           height=800, width=800,
+                           paper_bgcolor="black",
+                           font={"color": "white"}  # Outer margins / surrounding area
+                          )
+        pio.write_image(fig, tmp_path, format="png", scale=2)
+
     #c1, c2 = st.columns(2, gap='small', border=True)
     with cols[2]:
         with st.container(border=True  ):
@@ -367,7 +380,14 @@ if os.path.isfile(cwFile):
         st.info(f"###### *{x} most used answers for puzzles between "
                 f"{' and '.join([d.strftime(dtFmt) for d in dateRange], )} from {' and '.join(puzzle)}.*"
                 )
-        
+        tmp_path = os.path.join('./post', 'wcgraphic.png')
+        fontSize = 12
+        wc = WordCloud(width=800, height=800, relative_scaling=0,
+                       min_font_size=fontSize, max_font_size=fontSize * 3  # colormap="Greys",
+                       ).generate_from_frequencies(word_to_freq)
+        wc.recolor(color_func=category_color_func)
+        wc.to_file(tmp_path)
+
         with st.expander('Not So Subtle Hints'):
             bgColor='white'
             bgColor=ColorMap
