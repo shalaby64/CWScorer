@@ -66,7 +66,7 @@ st.set_page_config(
 )
 #Globals
 post=os.getenv('GITHUB_REPOSITORY')
-st.header(f'Local {post}')
+st.header(f'Local {post} {os.name}')
 #Potly icon bars
 plConfig = {
     "displaylogo": False,  # Removes the Plotly logo
