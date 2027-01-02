@@ -66,8 +66,8 @@ st.set_page_config(
     # }
 )
 #Globals
+#write images if local drive
 post= sys.platform=='darwin'
-st.header(f'Local {sys.platform} {post}')
 #Potly icon bars
 plConfig = {
     "displaylogo": False,  # Removes the Plotly logo
@@ -215,9 +215,9 @@ if os.path.isfile(cwFile):
                 showarrow=False,
                 font=dict(size=14, color="blue"),
             )
-            fig.update_layout(height=250, margin=dict(t=30, b=10, l=25, r=25))
-            #fig.update_layout(height=250, margin=dict(l=0, r=0, t=0, b=0),)
-            with st.container(key=r, border=True):
+            #fig.update_layout(height=250, margin=dict(t=30, b=10, l=25, r=25))
+            fig.update_layout(height=250, margin=dict(l=0, r=0, t=0, b=0))
+            with st.container(key=r, border=True,vertical_alignment='top'):
                 #st.text(f'Kinda {score}', help=levels[score], text_alignment="center", width="stretch")
                 st.plotly_chart(fig, width='content',  config=plConfig)
                 #st.link_button(f"Play ", foo,width ='content' ,type='tertiary',icon='🚀',icon_position='right')
@@ -284,7 +284,7 @@ if os.path.isfile(cwFile):
                 yaxis_title="",
                 showlegend=True,
                 height=250,
-                margin=dict(l=0, r=0, t=30, b=0),
+                margin=dict(l=0, r=0, t=50, b=0),
                 legend=dict(orientation="h", yanchor="bottom", y=-1, xanchor="center", x=.25),
                 legend_title_text="Puzzle Curator",
                 xaxis_rangeslider_visible = False
@@ -442,7 +442,8 @@ if os.path.isfile(cwFile):
                             showarrow=False,
                             font=dict(size=14, color="blue"),
                         )
-                        fig.update_layout(height=250, margin=dict(t=30, b=10, l=25, r=25))
+                        #fig.update_layout(height=250, margin=dict(t=30, b=10, l=25, r=25))
+                        fig.update_layout(height=250, margin=dict(t=0, b=0, l=0, r=0))
                         st.plotly_chart(fig, width='content', key=r , config=plConfig)
             else:
                 cols = st.columns(len(filt['puzzle'].unique()), gap='small')
