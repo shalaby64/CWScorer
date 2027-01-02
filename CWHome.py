@@ -65,6 +65,8 @@ st.set_page_config(
     # }
 )
 #Globals
+post=os.getenv('GITHUB_ACTIONS')
+st.header(f'Local {post}')
 #Potly icon bars
 plConfig = {
     "displaylogo": False,  # Removes the Plotly logo
@@ -93,7 +95,8 @@ curators={'NYT':'NY Times','USA':'USA Today'}
 dtFmt='%a %b %-d %Y'
 ColorMap="RdYlGn_r"
 discreteColorMap={"NY Times": "#1f77b4", "USA Today": "#ff7f0e"}
-post=False
+
+
 #Functions
 
 def category_color_func(word, **kwargs):
@@ -273,6 +276,7 @@ if os.path.isfile(cwFile):
                     #annotation_text=f"Today: {histAvg:,.1f}",
                     #annotation_position="bottom right",  # Options: "top left", "top right", "bottom left", "bottom right"
                 )
+
             fig.update_layout(
                 title="Obscurity By Day",
                 xaxis_title="",
@@ -284,7 +288,8 @@ if os.path.isfile(cwFile):
                 legend_title_text="Puzzle Curator",
                 xaxis_rangeslider_visible = False
             )
-            fig.update_yaxes(type="log")
+
+            fig.update_yaxes(type="log",tickformat=",.0f")
             st.plotly_chart(fig, width='stretch',   config=plConfig)
         
     #Build The Side Bar
