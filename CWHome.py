@@ -65,7 +65,7 @@ st.set_page_config(
     # }
 )
 #Globals
-post=os.getenv('CODESPACES')
+post=os.getenv('GITHUB_REPOSITORY')
 st.header(f'Local {post}')
 #Potly icon bars
 plConfig = {
