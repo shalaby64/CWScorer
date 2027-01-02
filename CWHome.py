@@ -1,7 +1,6 @@
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
-import plotly.io as pio
 import streamlit as st
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
@@ -219,6 +218,7 @@ if os.path.isfile(cwFile):
                 st.plotly_chart(fig, width='content',  config=plConfig)
                 #st.link_button(f"Play ", foo,width ='content' ,type='tertiary',icon='🚀',icon_position='right')
         if post:
+            import plotly.io as pio
             tmp_path = os.path.join('post', f'{puzz}_heat.jpg')
             fig.update_layout(#grid={"rows": 1, "columns": 2, "pattern": "independent"},
                                height=800, width=800,
