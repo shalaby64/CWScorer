@@ -66,8 +66,8 @@ st.set_page_config(
     # }
 )
 #Globals
-post=os.getenv('GITHUB_REPOSITORY')
-st.header(f'Local {post} {os.name} {sys.platform}')
+post= sys.platform=='darwin'
+st.header(f'Local {sys.platform} {post}')
 #Potly icon bars
 plConfig = {
     "displaylogo": False,  # Removes the Plotly logo
