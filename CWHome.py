@@ -191,11 +191,9 @@ if os.path.isfile(cwFile):
     cols = st.columns(len(t)+1, gap='small')
     #trace= {'t0':None,'t1':None}
     #pFig = go.Figure()
-    #import kaleido
-    #kaleido.get_chrome_sync()
     for col, (idx, r) in zip(cols, t.iterrows()):
         with col:
-            #st.write(idx)
+            #st.write(idx,r)
             idx=f't{idx}'
             puzz,prev, curr,x,title = r
             title=f'{puzz}: {title}'
@@ -219,13 +217,13 @@ if os.path.isfile(cwFile):
                 #st.text(f'Kinda {score}', help=levels[score], text_alignment="center", width="stretch")
                 st.plotly_chart(fig, width='content',  config=plConfig)
                 #st.link_button(f"Play ", foo,width ='content' ,type='tertiary',icon='🚀',icon_position='right')
-        tmp_path = os.path.join('post', f'{puzz}_heat.png')
+        tmp_path = os.path.join('post', f'{puzz}_heat.jpg')
         fig.update_layout(#grid={"rows": 1, "columns": 2, "pattern": "independent"},
                            height=800, width=800,
                            paper_bgcolor="black",
                            font={"color": "white"}  # Outer margins / surrounding area
                           )
-        pio.write_image(fig, tmp_path, format="png", scale=2)
+        pio.write_image(fig, tmp_path, format="jpg", scale=2)
 
     #c1, c2 = st.columns(2, gap='small', border=True)
     with cols[2]:
@@ -284,6 +282,7 @@ if os.path.isfile(cwFile):
                 legend_title_text="Puzzle Curator",
                 xaxis_rangeslider_visible = False
             )
+            fig.update_yaxes(type="log")
             st.plotly_chart(fig, width='stretch',   config=plConfig)
         
     #Build The Side Bar
@@ -382,7 +381,7 @@ if os.path.isfile(cwFile):
         st.info(f"###### *{x} most used answers for puzzles between "
                 f"{' and '.join([d.strftime(dtFmt) for d in dateRange], )} from {' and '.join(puzzle)}.*"
                 )
-        tmp_path = os.path.join('post', 'wcgraphic.png')
+        tmp_path = os.path.join('./post', 'wcgraphic.jpg')
         fontSize = 12
         wc = WordCloud(width=800, height=800, relative_scaling=0,
                        min_font_size=fontSize, max_font_size=fontSize * 3  # colormap="Greys",
@@ -412,23 +411,30 @@ if os.path.isfile(cwFile):
         foo = f"{filt.iloc[0]['date'].strftime(dtFmt)} Single Day Rage" if filt['date'].nunique() == 1 else 'Trends for the Geeks'
         with st.expander(foo):
             if filt['date'].nunique() == 1:
-                t = filt[filt['puzzle'].isin(puzzle)].groupby(['puzzle', 'day', 'date'],dropna=True).agg(
+                t = filt[filt['puzzle'].isin(puzzle)].groupby(['puzzle', 'title', 'date'],dropna=True).agg(
                     {'rating': 'mean'}).reset_index()
                 cols = st.columns(len(t), gap='small')
                 for col, (_, r) in zip(cols, t.iterrows()):
                     with col:
-                        puzz, puzday, prev, curr = r
+                        puzz, title, prev, curr = r
+                        title = f'{puzz}: {title}'
                         score = list(levels.keys())[round(curr)]
                         histAvg = df[df['puzzle'] == puzz]['rating'].mean()
-                        fig = subMakeGauge(curr, curr, puzz, histAvg, bool(curr))
-                        fig.update_layout(height=300, margin=dict(t=30, b=10, l=25, r=25))
-                        st.text(f'Kinda {score}', help=levels[score], text_alignment="center", width="stretch")
-                        st.plotly_chart(fig, width='content', key=r , config=plConfig)
+                        fig = subMakeGauge(curr, curr, title, histAvg, bool(curr))
+                        #st.text(f'Kinda {score}', help=levels[score], text_alignment="center", width="stretch")
                         if puzz.startswith('NY'):
                             foo = f"https://www.nytimes.com/crosswords/game/daily/{t['date'][0].strftime('%Y/%m/%d')}"
                         else:
                             foo="https://play.usatoday.com/crossword/archive"
-                        st.link_button(f"Go to {puzz} Puzzle", foo, width='stretch')
+                        fig.add_annotation(
+                            x=.5,
+                            y=.5,
+                            text=f"<a href='{foo}' target='_blank'>{score}</a>",
+                            showarrow=False,
+                            font=dict(size=14, color="blue"),
+                        )
+                        fig.update_layout(height=250, margin=dict(t=30, b=10, l=25, r=25))
+                        st.plotly_chart(fig, width='content', key=r , config=plConfig)
             else:
                 cols = st.columns(len(filt['puzzle'].unique()), gap='small')
                 for col, (_, r) in zip(cols,filt['puzzle'].drop_duplicates().reset_index().iterrows()):

@@ -125,7 +125,7 @@ try:
     if operation == "GroupBy":
         if group_cols and val_cols:
             # Direct mapping of UI inputs to df.groupby()
-            result_df = df.groupby(group_cols, as_index=False)[val_cols].agg(agg_func)
+            result_df = df.groupby(group_cols, as_index=False)[val_cols].agg(agg_func).reset_index()
             st.code(f"df.groupby({group_cols})[{val_cols}].agg('{agg_func}')",language='python')
 
     elif operation == "Pivot Table":
@@ -139,7 +139,7 @@ try:
                 aggfunc=agg_func,
                 fill_value=0 if fill_zero else None,
                 margins=showTotal,
-            )
+            ).reset_index()
             st.code(f"df.pivot_table(index={index_cols},columns={col_cols}, values={val_cols},agg_func='{agg_func}',fill_value={fill_zero}, margins={showTotal})",language='python')
 
     if isinstance(result_df,pd.DataFrame):
