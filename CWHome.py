@@ -8,6 +8,7 @@ import matplotlib.colors as mcolors
 import numpy as np
 
 import os
+import sys
 from wordcloud import WordCloud
 
 st.markdown(
@@ -66,7 +67,7 @@ st.set_page_config(
 )
 #Globals
 post=os.getenv('GITHUB_REPOSITORY')
-st.header(f'Local {post} {os.name}')
+st.header(f'Local {post} {os.name} {sys.platform}')
 #Potly icon bars
 plConfig = {
     "displaylogo": False,  # Removes the Plotly logo
