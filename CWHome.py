@@ -94,6 +94,7 @@ curators={'NYT':'NY Times','USA':'USA Today'}
 dtFmt='%a %b %-d %Y'
 ColorMap="RdYlGn_r"
 discreteColorMap={"NY Times": "#1f77b4", "USA Today": "#ff7f0e"}
+post=False
 #Functions
 
 def category_color_func(word, **kwargs):
@@ -217,13 +218,14 @@ if os.path.isfile(cwFile):
                 #st.text(f'Kinda {score}', help=levels[score], text_alignment="center", width="stretch")
                 st.plotly_chart(fig, width='content',  config=plConfig)
                 #st.link_button(f"Play ", foo,width ='content' ,type='tertiary',icon='🚀',icon_position='right')
-        tmp_path = os.path.join('post', f'{puzz}_heat.jpg')
-        fig.update_layout(#grid={"rows": 1, "columns": 2, "pattern": "independent"},
-                           height=800, width=800,
-                           paper_bgcolor="black",
-                           font={"color": "white"}  # Outer margins / surrounding area
-                          )
-        pio.write_image(fig, tmp_path, format="jpg", scale=2)
+        if post:
+            tmp_path = os.path.join('post', f'{puzz}_heat.jpg')
+            fig.update_layout(#grid={"rows": 1, "columns": 2, "pattern": "independent"},
+                               height=800, width=800,
+                               paper_bgcolor="black",
+                               font={"color": "white"}  # Outer margins / surrounding area
+                              )
+            pio.write_image(fig, tmp_path, format="jpg", scale=2)
 
     #c1, c2 = st.columns(2, gap='small', border=True)
     with cols[2]:
@@ -381,13 +383,14 @@ if os.path.isfile(cwFile):
         st.info(f"###### *{x} most used answers for puzzles between "
                 f"{' and '.join([d.strftime(dtFmt) for d in dateRange], )} from {' and '.join(puzzle)}.*"
                 )
-        tmp_path = os.path.join('./post', 'wcgraphic.jpg')
-        fontSize = 12
-        wc = WordCloud(width=800, height=800, relative_scaling=0,
-                       min_font_size=fontSize, max_font_size=fontSize * 3  # colormap="Greys",
-                       ).generate_from_frequencies(word_to_freq)
-        wc.recolor(color_func=category_color_func)
-        wc.to_file(tmp_path)
+        if post:
+            tmp_path = os.path.join('./post', 'wcgraphic.jpg')
+            fontSize = 12
+            wc = WordCloud(width=800, height=800, relative_scaling=0,
+                           min_font_size=fontSize, max_font_size=fontSize * 3  # colormap="Greys",
+                           ).generate_from_frequencies(word_to_freq)
+            wc.recolor(color_func=category_color_func)
+            wc.to_file(tmp_path)
 
         with st.expander('Not So Subtle Hints'):
             bgColor='white'
