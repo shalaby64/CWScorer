@@ -145,7 +145,7 @@ try:
     if isinstance(result_df,pd.DataFrame):
         #result_df.columns = ['_'.join(map(str, col)).strip() for col in result_df.columns.values]
         #result_df = result_df.reset_index()
-        st.dataframe(result_df, width='stretch',index=False)
+        st.dataframe(result_df, width='stretch',hide_index=True)
 
 except Exception as e:
     st.error(f'Error In Processing: {e}')
